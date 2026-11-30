@@ -1,0 +1,56 @@
+{
+  "id": "fb981f64-c631-55e6-b471-d99995e4624d",
+  "textId": "vehicle.car.police",
+  "name": "model.car_police",
+  "category": "vehicles",
+  "icon": "icons/car_police.png",
+  "visual": "car_police.glb",
+  "upAxis": "y",
+  "scale": 1.0,
+  "yawOffsetDegrees": 0.0,
+  "colliders": [
+    {
+      "center": [
+        0,
+        0,
+        0.6
+      ],
+      "size": [
+        4.5,
+        1.8,
+        0.9
+      ]
+    },
+    {
+      "center": [
+        -0.25,
+        0,
+        1.15
+      ],
+      "size": [
+        2.3,
+        1.6,
+        0.5
+      ]
+    }
+  ],
+  "defaults": {
+    "mass": 1700,
+    "maxForce": 9000,
+    "maxTurnRate": 8.0,
+    "lateralGrip": 16000,
+    "behavior": "drive",
+    "collider": true,
+    "physicsInteractive": true,
+    "userControllable": true,
+    "sinkable": false
+  },
+  "animationNames": {
+    "moving": "Drive",
+    "stationary": "Parked"
+  },
+  "sounds": {
+    "horn": "horn",
+    "siren": "siren"
+  }
+}

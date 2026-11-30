@@ -1,0 +1,36 @@
+{
+  "id": "318b297f-5e24-585e-9ab8-b6b8637d00b7",
+  "textId": "building.office",
+  "name": "model.office",
+  "category": "buildings",
+  "icon": "icons/building_office.png",
+  "visual": "building_office.glb",
+  "upAxis": "y",
+  "scale": 1.0,
+  "yawOffsetDegrees": 0.0,
+  "colliders": [
+    {
+      "center": [
+        0,
+        0,
+        20
+      ],
+      "size": [
+        20,
+        20,
+        40
+      ]
+    }
+  ],
+  "defaults": {
+    "mass": 5000000,
+    "maxForce": 0.0,
+    "maxTurnRate": 0.0,
+    "lateralGrip": 0.0,
+    "behavior": "stationary",
+    "collider": true,
+    "physicsInteractive": false,
+    "userControllable": false,
+    "sinkable": false
+  }
+}

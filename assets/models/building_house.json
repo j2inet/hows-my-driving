@@ -1,0 +1,48 @@
+{
+  "id": "b2039ce0-064c-5f5c-b517-b20fbd8c3945",
+  "textId": "building.house",
+  "name": "model.house",
+  "category": "buildings",
+  "icon": "icons/building_house.png",
+  "visual": "building_house.glb",
+  "upAxis": "y",
+  "scale": 1.0,
+  "yawOffsetDegrees": 0.0,
+  "colliders": [
+    {
+      "center": [
+        0,
+        0,
+        1.5
+      ],
+      "size": [
+        10,
+        8,
+        3
+      ]
+    },
+    {
+      "center": [
+        0,
+        0,
+        4.3
+      ],
+      "size": [
+        10.6,
+        8.8,
+        2.6
+      ]
+    }
+  ],
+  "defaults": {
+    "mass": 80000,
+    "maxForce": 0.0,
+    "maxTurnRate": 0.0,
+    "lateralGrip": 0.0,
+    "behavior": "stationary",
+    "collider": true,
+    "physicsInteractive": false,
+    "userControllable": false,
+    "sinkable": false
+  }
+}

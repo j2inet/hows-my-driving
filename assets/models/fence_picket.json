@@ -1,0 +1,36 @@
+{
+  "id": "8338bcb6-b6c9-5218-bb31-1379a59ec3f6",
+  "textId": "structure.fence.picket",
+  "name": "model.fence",
+  "category": "structures",
+  "icon": "icons/fence_picket.png",
+  "visual": "fence_picket.glb",
+  "upAxis": "y",
+  "scale": 1.0,
+  "yawOffsetDegrees": 0.0,
+  "colliders": [
+    {
+      "center": [
+        0,
+        0,
+        0.6
+      ],
+      "size": [
+        0.12,
+        3.1,
+        1.2
+      ]
+    }
+  ],
+  "defaults": {
+    "mass": 60,
+    "maxForce": 0.0,
+    "maxTurnRate": 0.0,
+    "lateralGrip": 0.0,
+    "behavior": "stationary",
+    "collider": true,
+    "physicsInteractive": false,
+    "userControllable": false,
+    "sinkable": false
+  }
+}

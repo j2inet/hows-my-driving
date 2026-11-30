@@ -1,0 +1,40 @@
+{
+  "id": "6353f99a-235d-5633-ae47-64a2f642c1c1",
+  "textId": "person.pedestrian.green",
+  "name": "model.person_green",
+  "category": "people",
+  "icon": "icons/person_green.png",
+  "visual": "person_green.glb",
+  "upAxis": "y",
+  "scale": 1.0,
+  "yawOffsetDegrees": 0.0,
+  "colliders": [
+    {
+      "center": [
+        0,
+        0,
+        0.9
+      ],
+      "size": [
+        0.35,
+        0.5,
+        1.8
+      ]
+    }
+  ],
+  "defaults": {
+    "mass": 70,
+    "maxForce": 380,
+    "maxTurnRate": 0,
+    "lateralGrip": 850,
+    "behavior": "walk",
+    "collider": true,
+    "physicsInteractive": true,
+    "userControllable": true,
+    "sinkable": false
+  },
+  "animationNames": {
+    "moving": "Walk",
+    "stationary": "Stand"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "id": "77bca65f-da0c-5886-9075-d82884e1e4e2",
+  "textId": "building.fast_food",
+  "name": "model.fast_food",
+  "category": "buildings",
+  "icon": "icons/building_fast_food.png",
+  "visual": "building_fast_food.glb",
+  "upAxis": "y",
+  "scale": 1.0,
+  "yawOffsetDegrees": 0.0,
+  "colliders": [
+    {
+      "center": [
+        0,
+        0,
+        2.5
+      ],
+      "size": [
+        15.4,
+        12.4,
+        5
+      ]
+    },
+    {
+      "center": [
+        9,
+        -4.8,
+        3.5
+      ],
+      "size": [
+        0.3,
+        0.3,
+        7
+      ]
+    }
+  ],
+  "defaults": {
+    "mass": 150000,
+    "maxForce": 0.0,
+    "maxTurnRate": 0.0,
+    "lateralGrip": 0.0,
+    "behavior": "stationary",
+    "collider": true,
+    "physicsInteractive": false,
+    "userControllable": false,
+    "sinkable": false
+  },
+  "animationNames": {
+    "moving": "SignSpin",
+    "stationary": "SignSpin"
+  },
+  "autoAnimation": "SignSpin"
+}

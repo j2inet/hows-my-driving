@@ -1,0 +1,22 @@
+# Visual Studio
+.vs/
+bin/
+obj/
+x64/
+ARM64/
+Debug/
+Release/
+*.user
+*.aps
+*.ipch
+*.pdb
+*.ilk
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+ipch/
+
+# Python
+__pycache__/
+*.pyc

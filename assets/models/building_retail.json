@@ -1,0 +1,36 @@
+{
+  "id": "1ec475f0-5ea3-54fd-85be-deb37cf004c6",
+  "textId": "building.retail",
+  "name": "model.retail",
+  "category": "buildings",
+  "icon": "icons/building_retail.png",
+  "visual": "building_retail.glb",
+  "upAxis": "y",
+  "scale": 1.0,
+  "yawOffsetDegrees": 0.0,
+  "colliders": [
+    {
+      "center": [
+        0,
+        0,
+        3.2
+      ],
+      "size": [
+        25.2,
+        18.2,
+        6.4
+      ]
+    }
+  ],
+  "defaults": {
+    "mass": 400000,
+    "maxForce": 0.0,
+    "maxTurnRate": 0.0,
+    "lateralGrip": 0.0,
+    "behavior": "stationary",
+    "collider": true,
+    "physicsInteractive": false,
+    "userControllable": false,
+    "sinkable": false
+  }
+}

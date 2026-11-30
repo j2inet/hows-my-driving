@@ -1,0 +1,36 @@
+{
+  "id": "b5a4da05-f6e3-5a0d-ad7e-3297e62852a3",
+  "textId": "sign.speed_limit",
+  "name": "model.sign_speed",
+  "category": "signs",
+  "icon": "icons/sign_speed_limit.png",
+  "visual": "sign_speed_limit.glb",
+  "upAxis": "y",
+  "scale": 1.0,
+  "yawOffsetDegrees": 0.0,
+  "colliders": [
+    {
+      "center": [
+        0,
+        0,
+        1.35
+      ],
+      "size": [
+        0.12,
+        0.65,
+        2.7
+      ]
+    }
+  ],
+  "defaults": {
+    "mass": 30,
+    "maxForce": 0.0,
+    "maxTurnRate": 0.0,
+    "lateralGrip": 0.0,
+    "behavior": "stationary",
+    "collider": true,
+    "physicsInteractive": false,
+    "userControllable": false,
+    "sinkable": false
+  }
+}

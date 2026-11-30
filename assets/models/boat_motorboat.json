@@ -1,0 +1,43 @@
+{
+  "id": "4cec0078-bd82-5081-9289-bf899eb17e55",
+  "textId": "vehicle.boat.motorboat",
+  "name": "model.boat",
+  "category": "vehicles",
+  "icon": "icons/boat_motorboat.png",
+  "visual": "boat_motorboat.glb",
+  "upAxis": "y",
+  "scale": 1.0,
+  "yawOffsetDegrees": 0.0,
+  "colliders": [
+    {
+      "center": [
+        0,
+        0,
+        0.6
+      ],
+      "size": [
+        8.2,
+        2.6,
+        1.8
+      ]
+    }
+  ],
+  "defaults": {
+    "mass": 2500,
+    "maxForce": 9000,
+    "maxTurnRate": 4.0,
+    "lateralGrip": 6000,
+    "behavior": "swim",
+    "collider": true,
+    "physicsInteractive": true,
+    "userControllable": true,
+    "sinkable": false
+  },
+  "animationNames": {
+    "moving": "Cruise",
+    "stationary": "Float"
+  },
+  "sounds": {
+    "horn": "horn"
+  }
+}

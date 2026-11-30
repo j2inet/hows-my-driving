@@ -1,0 +1,53 @@
+{
+  "id": "2ac17b17-f4b2-5a8c-abe6-4def2f53a38e",
+  "textId": "nature.tree.oak",
+  "name": "model.tree_oak",
+  "category": "nature",
+  "icon": "icons/tree_oak.png",
+  "visual": "tree_oak.glb",
+  "upAxis": "y",
+  "scale": 1.0,
+  "yawOffsetDegrees": 0.0,
+  "colliders": [
+    {
+      "center": [
+        0,
+        0,
+        1.5
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.0
+      ]
+    },
+    {
+      "center": [
+        0,
+        0,
+        4.8
+      ],
+      "size": [
+        4.0,
+        4.0,
+        3.6
+      ]
+    }
+  ],
+  "defaults": {
+    "mass": 2000,
+    "maxForce": 0.0,
+    "maxTurnRate": 0.0,
+    "lateralGrip": 0.0,
+    "behavior": "stationary",
+    "collider": true,
+    "physicsInteractive": false,
+    "userControllable": false,
+    "sinkable": false
+  },
+  "animationNames": {
+    "moving": "Sway",
+    "stationary": "Sway"
+  },
+  "autoAnimation": "Sway"
+}

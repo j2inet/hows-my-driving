@@ -1,0 +1,53 @@
+{
+  "id": "ec99e462-e111-5108-9bec-6794cfc0d127",
+  "textId": "nature.tree.pine",
+  "name": "model.tree_pine",
+  "category": "nature",
+  "icon": "icons/tree_pine.png",
+  "visual": "tree_pine.glb",
+  "upAxis": "y",
+  "scale": 1.0,
+  "yawOffsetDegrees": 0.0,
+  "colliders": [
+    {
+      "center": [
+        0,
+        0,
+        1.0
+      ],
+      "size": [
+        0.4,
+        0.4,
+        2.0
+      ]
+    },
+    {
+      "center": [
+        0,
+        0,
+        4.5
+      ],
+      "size": [
+        3.6,
+        3.6,
+        6.5
+      ]
+    }
+  ],
+  "defaults": {
+    "mass": 1500,
+    "maxForce": 0.0,
+    "maxTurnRate": 0.0,
+    "lateralGrip": 0.0,
+    "behavior": "stationary",
+    "collider": true,
+    "physicsInteractive": false,
+    "userControllable": false,
+    "sinkable": false
+  },
+  "animationNames": {
+    "moving": "Sway",
+    "stationary": "Sway"
+  },
+  "autoAnimation": "Sway"
+}

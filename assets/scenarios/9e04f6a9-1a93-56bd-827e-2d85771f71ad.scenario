@@ -1,0 +1,534 @@
+{
+ "format": "hows-my-driving-scenario",
+ "version": 1,
+ "id": "9e04f6a9-1a93-56bd-827e-2d85771f71ad",
+ "title": "Town Loop",
+ "camera": {
+  "x": 0,
+  "y": 0,
+  "height": 120
+ },
+ "lighting": {
+  "ambientColor": [
+   1,
+   1,
+   1
+  ],
+  "ambientIntensity": 0.38,
+  "lightPosition": [
+   -150,
+   -250,
+   400
+  ],
+  "lightColor": [
+   1,
+   0.97,
+   0.9
+  ],
+  "lightIntensity": 1.0,
+  "lightRange": 3000
+ },
+ "terrain": {
+  "spacing": 0.1,
+  "defaultElevation": 2
+ },
+ "roads": [
+  {
+   "id": "a06031ec-4050-598b-9a69-e5ed6861b1d8",
+   "type": "twoWay",
+   "lanesForward": 1,
+   "lanesBackward": 1,
+   "speedKph": 40,
+   "points": [
+    [
+     0.0,
+     -40
+    ],
+    [
+     46.0,
+     -40.0
+    ],
+    [
+     49.623,
+     -39.523
+    ],
+    [
+     53.0,
+     -38.124
+    ],
+    [
+     55.899,
+     -35.899
+    ],
+    [
+     58.124,
+     -33.0
+    ],
+    [
+     59.523,
+     -29.623
+    ],
+    [
+     60.0,
+     -26.0
+    ],
+    [
+     60.0,
+     26.0
+    ],
+    [
+     59.523,
+     29.623
+    ],
+    [
+     58.124,
+     33.0
+    ],
+    [
+     55.899,
+     35.899
+    ],
+    [
+     53.0,
+     38.124
+    ],
+    [
+     49.623,
+     39.523
+    ],
+    [
+     46.0,
+     40.0
+    ],
+    [
+     -46.0,
+     40.0
+    ],
+    [
+     -49.623,
+     39.523
+    ],
+    [
+     -53.0,
+     38.124
+    ],
+    [
+     -55.899,
+     35.899
+    ],
+    [
+     -58.124,
+     33.0
+    ],
+    [
+     -59.523,
+     29.623
+    ],
+    [
+     -60.0,
+     26.0
+    ],
+    [
+     -60.0,
+     -26.0
+    ],
+    [
+     -59.523,
+     -29.623
+    ],
+    [
+     -58.124,
+     -33.0
+    ],
+    [
+     -55.899,
+     -35.899
+    ],
+    [
+     -53.0,
+     -38.124
+    ],
+    [
+     -49.623,
+     -39.523
+    ],
+    [
+     -46.0,
+     -40.0
+    ],
+    [
+     0.0,
+     -40
+    ]
+   ]
+  },
+  {
+   "id": "6840ee3b-48c7-5e61-b472-29c17dd3f0b7",
+   "type": "walkway",
+   "lanesForward": 1,
+   "lanesBackward": 1,
+   "speedKph": 5,
+   "points": [
+    [
+     0.0,
+     -48
+    ],
+    [
+     50.0,
+     -48.0
+    ],
+    [
+     54.659,
+     -47.387
+    ],
+    [
+     59.0,
+     -45.588
+    ],
+    [
+     62.728,
+     -42.728
+    ],
+    [
+     65.588,
+     -39.0
+    ],
+    [
+     67.387,
+     -34.659
+    ],
+    [
+     68.0,
+     -30.0
+    ],
+    [
+     68.0,
+     30.0
+    ],
+    [
+     67.387,
+     34.659
+    ],
+    [
+     65.588,
+     39.0
+    ],
+    [
+     62.728,
+     42.728
+    ],
+    [
+     59.0,
+     45.588
+    ],
+    [
+     54.659,
+     47.387
+    ],
+    [
+     50.0,
+     48.0
+    ],
+    [
+     -50.0,
+     48.0
+    ],
+    [
+     -54.659,
+     47.387
+    ],
+    [
+     -59.0,
+     45.588
+    ],
+    [
+     -62.728,
+     42.728
+    ],
+    [
+     -65.588,
+     39.0
+    ],
+    [
+     -67.387,
+     34.659
+    ],
+    [
+     -68.0,
+     30.0
+    ],
+    [
+     -68.0,
+     -30.0
+    ],
+    [
+     -67.387,
+     -34.659
+    ],
+    [
+     -65.588,
+     -39.0
+    ],
+    [
+     -62.728,
+     -42.728
+    ],
+    [
+     -59.0,
+     -45.588
+    ],
+    [
+     -54.659,
+     -47.387
+    ],
+    [
+     -50.0,
+     -48.0
+    ],
+    [
+     0.0,
+     -48
+    ]
+   ]
+  },
+  {
+   "id": "9cef525e-f009-58e1-952b-23e7f400ee2d",
+   "type": "twoWay",
+   "lanesForward": 1,
+   "lanesBackward": 1,
+   "speedKph": 30,
+   "points": [
+    [
+     0,
+     -40
+    ],
+    [
+     0,
+     40
+    ]
+   ]
+  }
+ ],
+ "objects": [
+  {
+   "id": "6698b68a-41b0-5745-9342-900809058514",
+   "model": "vehicle.car.sedan",
+   "position": [
+    -20,
+    -41.8,
+    2.0
+   ],
+   "heading": 0
+  },
+  {
+   "id": "68255f89-4f27-552c-94b7-ce456154123a",
+   "model": "vehicle.car.hatchback",
+   "position": [
+    -36,
+    -41.8,
+    2.0
+   ],
+   "heading": 0
+  },
+  {
+   "id": "cb331f2c-5723-5bb1-a387-61c194a7c5e8",
+   "model": "vehicle.car.police",
+   "position": [
+    30,
+    -38.2,
+    2.0
+   ],
+   "heading": 180
+  },
+  {
+   "id": "33655d55-b695-516e-ab48-ffb9dac309e3",
+   "model": "vehicle.car.sedan",
+   "position": [
+    20,
+    41.8,
+    2.0
+   ],
+   "heading": 180
+  },
+  {
+   "id": "62cab782-c65c-52f9-805a-ebb6d66f4541",
+   "model": "person.pedestrian.blue",
+   "position": [
+    -30,
+    -48.3,
+    2.0
+   ],
+   "heading": 0
+  },
+  {
+   "id": "b8253311-b4e2-5440-b0a6-763a65ad0b26",
+   "model": "person.pedestrian.green",
+   "position": [
+    25,
+    48.3,
+    2.0
+   ],
+   "heading": 180
+  },
+  {
+   "id": "c1b0d41a-4804-5183-a9da-acdda6c4d69f",
+   "model": "person.pedestrian.blue",
+   "position": [
+    68.3,
+    0,
+    2.0
+   ],
+   "heading": 90
+  },
+  {
+   "id": "d3a70ca2-97bc-5145-a512-121fdbc2a080",
+   "model": "sign.stop",
+   "position": [
+    -3,
+    -36,
+    2.0
+   ],
+   "heading": 90
+  },
+  {
+   "id": "80bc9ef5-b4d6-52f5-bc5c-772f63591c05",
+   "model": "sign.stop",
+   "position": [
+    3,
+    36,
+    2.0
+   ],
+   "heading": 270
+  },
+  {
+   "id": "69a039b7-c280-5527-a809-aa3668311027",
+   "model": "sign.speed_limit",
+   "position": [
+    -50,
+    -45,
+    2.0
+   ],
+   "heading": 0
+  },
+  {
+   "id": "251848e0-8230-5bf7-b283-1acbe5ca9977",
+   "model": "building.house",
+   "position": [
+    -40,
+    -62,
+    2.0
+   ],
+   "heading": 90
+  },
+  {
+   "id": "21ae9333-aa99-55d2-a95f-f6b8a1055793",
+   "model": "building.house",
+   "position": [
+    -20,
+    -62,
+    2.0
+   ],
+   "heading": 90
+  },
+  {
+   "id": "2dc6176e-1dbc-5bd3-896a-9bbfbc1d682d",
+   "model": "building.house",
+   "position": [
+    0,
+    -62,
+    2.0
+   ],
+   "heading": 90
+  },
+  {
+   "id": "56f69870-2d58-5979-ab5c-8d34ab359b58",
+   "model": "building.fast_food",
+   "position": [
+    30,
+    -64,
+    2.0
+   ],
+   "heading": 90
+  },
+  {
+   "id": "093850a4-32e4-5352-b496-c480152dff6f",
+   "model": "building.retail",
+   "position": [
+    -30,
+    66,
+    2.0
+   ],
+   "heading": 270
+  },
+  {
+   "id": "96b1277f-9081-55fb-a7e6-566e7ccf6fbe",
+   "model": "building.office",
+   "position": [
+    30,
+    70,
+    2.0
+   ],
+   "heading": 270
+  },
+  {
+   "id": "bebcd49e-bb86-52ed-83db-8d0f6c8b8a97",
+   "model": "nature.tree.oak",
+   "position": [
+    -30,
+    0,
+    2.0
+   ],
+   "heading": 0
+  },
+  {
+   "id": "ce2bcc29-827b-5f10-9cf8-146215ab682b",
+   "model": "nature.tree.pine",
+   "position": [
+    30,
+    10,
+    2.0
+   ],
+   "heading": 0
+  },
+  {
+   "id": "1705009b-1786-5dac-bf95-772044a0bf21",
+   "model": "nature.tree.oak",
+   "position": [
+    25,
+    -15,
+    2.0
+   ],
+   "heading": 0
+  },
+  {
+   "id": "edcabd61-4b78-5f2c-8958-2276fa784e88",
+   "model": "nature.tree.pine",
+   "position": [
+    -25,
+    20,
+    2.0
+   ],
+   "heading": 0
+  },
+  {
+   "id": "868e7998-601b-5a46-abba-a1b39e75da37",
+   "model": "structure.fence.picket",
+   "position": [
+    -50,
+    -55,
+    2.0
+   ],
+   "heading": 0
+  },
+  {
+   "id": "280e599a-1bc4-540c-8a8b-fdd010f54237",
+   "model": "structure.fence.picket",
+   "position": [
+    -50,
+    -58.1,
+    2.0
+   ],
+   "heading": 0
+  }
+ ]
+}

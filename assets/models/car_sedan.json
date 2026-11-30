@@ -1,0 +1,55 @@
+{
+  "id": "d38c9781-6e80-5aaa-8d23-4280f37ccc8a",
+  "textId": "vehicle.car.sedan",
+  "name": "model.car_sedan",
+  "category": "vehicles",
+  "icon": "icons/car_sedan.png",
+  "visual": "car_sedan.glb",
+  "upAxis": "y",
+  "scale": 1.0,
+  "yawOffsetDegrees": 0.0,
+  "colliders": [
+    {
+      "center": [
+        0,
+        0,
+        0.6
+      ],
+      "size": [
+        4.5,
+        1.8,
+        0.9
+      ]
+    },
+    {
+      "center": [
+        -0.25,
+        0,
+        1.15
+      ],
+      "size": [
+        2.3,
+        1.6,
+        0.5
+      ]
+    }
+  ],
+  "defaults": {
+    "mass": 1400,
+    "maxForce": 7000,
+    "maxTurnRate": 8.0,
+    "lateralGrip": 14000,
+    "behavior": "drive",
+    "collider": true,
+    "physicsInteractive": true,
+    "userControllable": true,
+    "sinkable": false
+  },
+  "animationNames": {
+    "moving": "Drive",
+    "stationary": "Parked"
+  },
+  "sounds": {
+    "horn": "horn"
+  }
+}

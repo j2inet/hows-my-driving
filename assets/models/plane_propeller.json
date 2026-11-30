@@ -1,0 +1,40 @@
+{
+  "id": "afdeaccc-77b4-582e-8322-0818955006ac",
+  "textId": "vehicle.plane.propeller",
+  "name": "model.plane",
+  "category": "vehicles",
+  "icon": "icons/plane_propeller.png",
+  "visual": "plane_propeller.glb",
+  "upAxis": "y",
+  "scale": 1.0,
+  "yawOffsetDegrees": 0.0,
+  "colliders": [
+    {
+      "center": [
+        0,
+        0,
+        1.2
+      ],
+      "size": [
+        8.0,
+        11.0,
+        2.4
+      ]
+    }
+  ],
+  "defaults": {
+    "mass": 1100,
+    "maxForce": 5000,
+    "maxTurnRate": 2.0,
+    "lateralGrip": 8000,
+    "behavior": "fly",
+    "collider": true,
+    "physicsInteractive": true,
+    "userControllable": true,
+    "sinkable": false
+  },
+  "animationNames": {
+    "moving": "Fly",
+    "stationary": "Idle"
+  }
+}

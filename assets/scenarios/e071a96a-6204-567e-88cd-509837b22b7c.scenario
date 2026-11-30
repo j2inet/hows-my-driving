@@ -1,0 +1,323 @@
+{
+ "format": "hows-my-driving-scenario",
+ "version": 1,
+ "id": "e071a96a-6204-567e-88cd-509837b22b7c",
+ "title": "Lakeside Traffic",
+ "camera": {
+  "x": 0,
+  "y": 10,
+  "height": 150
+ },
+ "lighting": {
+  "ambientColor": [
+   1,
+   1,
+   1
+  ],
+  "ambientIntensity": 0.38,
+  "lightPosition": [
+   -150,
+   -250,
+   400
+  ],
+  "lightColor": [
+   1,
+   0.97,
+   0.9
+  ],
+  "lightIntensity": 1.0,
+  "lightRange": 3000
+ },
+ "terrain": {
+  "spacing": 0.1,
+  "defaultElevation": 2,
+  "regions": [
+   {
+    "x0": -25,
+    "y0": 0,
+    "x1": 25,
+    "y1": 40,
+    "elevation": -3,
+    "edgeSlope": 0.45
+   }
+  ]
+ },
+ "roads": [
+  {
+   "id": "3dba083e-c428-5123-8c17-6e31511a96c5",
+   "type": "twoWay",
+   "lanesForward": 1,
+   "lanesBackward": 1,
+   "speedKph": 60,
+   "points": [
+    [
+     0.0,
+     -40
+    ],
+    [
+     50.0,
+     -40.0
+    ],
+    [
+     55.176,
+     -39.319
+    ],
+    [
+     60.0,
+     -37.321
+    ],
+    [
+     64.142,
+     -34.142
+    ],
+    [
+     67.321,
+     -30.0
+    ],
+    [
+     69.319,
+     -25.176
+    ],
+    [
+     70.0,
+     -20.0
+    ],
+    [
+     70.0,
+     40.0
+    ],
+    [
+     69.319,
+     45.176
+    ],
+    [
+     67.321,
+     50.0
+    ],
+    [
+     64.142,
+     54.142
+    ],
+    [
+     60.0,
+     57.321
+    ],
+    [
+     55.176,
+     59.319
+    ],
+    [
+     50.0,
+     60.0
+    ],
+    [
+     -50.0,
+     60.0
+    ],
+    [
+     -55.176,
+     59.319
+    ],
+    [
+     -60.0,
+     57.321
+    ],
+    [
+     -64.142,
+     54.142
+    ],
+    [
+     -67.321,
+     50.0
+    ],
+    [
+     -69.319,
+     45.176
+    ],
+    [
+     -70.0,
+     40.0
+    ],
+    [
+     -70.0,
+     -20.0
+    ],
+    [
+     -69.319,
+     -25.176
+    ],
+    [
+     -67.321,
+     -30.0
+    ],
+    [
+     -64.142,
+     -34.142
+    ],
+    [
+     -60.0,
+     -37.321
+    ],
+    [
+     -55.176,
+     -39.319
+    ],
+    [
+     -50.0,
+     -40.0
+    ],
+    [
+     0.0,
+     -40
+    ]
+   ]
+  },
+  {
+   "id": "6d7f9c35-9b2c-52e8-85b3-3021c4366dbc",
+   "type": "oneWay",
+   "lanesForward": 1,
+   "lanesBackward": 1,
+   "speedKph": 70,
+   "points": [
+    [
+     -250,
+     -90
+    ],
+    [
+     250,
+     -90
+    ]
+   ]
+  },
+  {
+   "id": "74edf945-38da-5049-a842-2ce498732b48",
+   "type": "walkway",
+   "lanesForward": 1,
+   "lanesBackward": 1,
+   "speedKph": 5,
+   "points": [
+    [
+     -30,
+     -20
+    ],
+    [
+     30,
+     -20
+    ]
+   ]
+  }
+ ],
+ "objects": [
+  {
+   "id": "86ff2f37-e782-5984-bfff-f484f16b56b6",
+   "model": "vehicle.boat.motorboat",
+   "position": [
+    -5,
+    15,
+    2.0
+   ],
+   "heading": 0
+  },
+  {
+   "id": "2eb40127-73f7-54fa-b298-e86cf83a286e",
+   "model": "vehicle.boat.motorboat",
+   "position": [
+    10,
+    30,
+    2.0
+   ],
+   "heading": 180,
+   "behavior": "drift"
+  },
+  {
+   "id": "830b05fd-df07-5d5f-a519-c5f13972de57",
+   "model": "vehicle.plane.propeller",
+   "position": [
+    -40,
+    -60,
+    2.0
+   ],
+   "heading": 0
+  },
+  {
+   "id": "613a6a9b-24ba-559b-a9df-50c43f491944",
+   "model": "vehicle.train.locomotive",
+   "position": [
+    -220,
+    -90,
+    2.0
+   ],
+   "heading": 0
+  },
+  {
+   "id": "fa3ea83a-d7b0-56cf-8b60-b2717f50ad2c",
+   "model": "vehicle.car.sedan",
+   "position": [
+    0,
+    -41.8,
+    2.0
+   ],
+   "heading": 0
+  },
+  {
+   "id": "4495cc05-83a1-5850-9f97-64b4141a3a3d",
+   "model": "vehicle.car.police",
+   "position": [
+    0,
+    61.8,
+    2.0
+   ],
+   "heading": 180
+  },
+  {
+   "id": "23ac3c49-c904-5cb0-8d06-7901b7c1eb81",
+   "model": "person.pedestrian.green",
+   "position": [
+    -25,
+    -20.3,
+    2.0
+   ],
+   "heading": 0
+  },
+  {
+   "id": "8e28286e-f95e-54de-a13f-647bb9ed87a4",
+   "model": "nature.tree.pine",
+   "position": [
+    -45,
+    30,
+    2.0
+   ],
+   "heading": 0
+  },
+  {
+   "id": "965a4e4f-39bb-5ee7-a090-b00d1f81381e",
+   "model": "nature.tree.pine",
+   "position": [
+    45,
+    0,
+    2.0
+   ],
+   "heading": 0
+  },
+  {
+   "id": "2e08e4d5-9ee7-5dbe-b2ab-2ed515b49b04",
+   "model": "nature.tree.oak",
+   "position": [
+    40,
+    40,
+    2.0
+   ],
+   "heading": 0
+  },
+  {
+   "id": "745efbb7-5130-5e78-a5f4-744a41edc4d2",
+   "model": "building.house",
+   "position": [
+    0,
+    80,
+    2.0
+   ],
+   "heading": 270
+  }
+ ]
+}

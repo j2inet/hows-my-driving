@@ -1,0 +1,36 @@
+{
+  "id": "6164aac2-4b99-5acb-8e2c-2ed730637de8",
+  "textId": "sign.stop",
+  "name": "model.sign_stop",
+  "category": "signs",
+  "icon": "icons/sign_stop.png",
+  "visual": "sign_stop.glb",
+  "upAxis": "y",
+  "scale": 1.0,
+  "yawOffsetDegrees": 0.0,
+  "colliders": [
+    {
+      "center": [
+        0,
+        0,
+        1.3
+      ],
+      "size": [
+        0.12,
+        0.8,
+        2.6
+      ]
+    }
+  ],
+  "defaults": {
+    "mass": 30,
+    "maxForce": 0.0,
+    "maxTurnRate": 0.0,
+    "lateralGrip": 0.0,
+    "behavior": "stationary",
+    "collider": true,
+    "physicsInteractive": false,
+    "userControllable": false,
+    "sinkable": false
+  }
+}

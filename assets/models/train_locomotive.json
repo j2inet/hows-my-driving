@@ -1,0 +1,43 @@
+{
+  "id": "541c695e-273b-5aee-bfc6-504dc4561870",
+  "textId": "vehicle.train.locomotive",
+  "name": "model.train",
+  "category": "vehicles",
+  "icon": "icons/train_locomotive.png",
+  "visual": "train_locomotive.glb",
+  "upAxis": "y",
+  "scale": 1.0,
+  "yawOffsetDegrees": 0.0,
+  "colliders": [
+    {
+      "center": [
+        0,
+        0,
+        2.1
+      ],
+      "size": [
+        20,
+        3.0,
+        3.8
+      ]
+    }
+  ],
+  "defaults": {
+    "mass": 120000,
+    "maxForce": 300000,
+    "maxTurnRate": 0.4,
+    "lateralGrip": 900000,
+    "behavior": "drive",
+    "collider": true,
+    "physicsInteractive": true,
+    "userControllable": true,
+    "sinkable": false
+  },
+  "animationNames": {
+    "moving": "Roll",
+    "stationary": "Stopped"
+  },
+  "sounds": {
+    "horn": "train_horn"
+  }
+}
