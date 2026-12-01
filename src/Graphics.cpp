@@ -107,7 +107,8 @@ void Graphics::CreateSizeDependentResources()
     dd.Height = m_height;
     dd.MipLevels = 1;
     dd.ArraySize = 1;
-    dd.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+    // 32-bit float depth used with reversed Z (near = 1, far = 0) for even precision at every distance.
+    dd.Format = DXGI_FORMAT_D32_FLOAT_S8X24_UINT;
     dd.SampleDesc.Count = 1;
     dd.BindFlags = D3D11_BIND_DEPTH_STENCIL;
     m_device->CreateTexture2D(&dd, nullptr, &m_depth);
@@ -151,7 +152,7 @@ void Graphics::BeginScene(const float clearColor[4])
     ID3D11RenderTargetView* rtvs[] = { m_rtv.Get() };
     m_context->OMSetRenderTargets(1, rtvs, m_dsv.Get());
     m_context->ClearRenderTargetView(m_rtv.Get(), clearColor);
-    m_context->ClearDepthStencilView(m_dsv.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f, 0);
+    m_context->ClearDepthStencilView(m_dsv.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 0.0f, 0); // reversed Z
     D3D11_VIEWPORT vp{ 0, 0, static_cast<float>(m_width), static_cast<float>(m_height), 0, 1 };
     m_context->RSSetViewports(1, &vp);
 }

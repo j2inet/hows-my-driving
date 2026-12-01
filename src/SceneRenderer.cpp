@@ -107,14 +107,17 @@ bool SceneRenderer::Initialize(Graphics& gfx)
     rd.CullMode = D3D11_CULL_NONE;
     rd.DepthClipEnable = TRUE;
     dev->CreateRasterizerState(&rd, &m_rsNoCull);
-    rd.DepthBias = -4000;
-    rd.SlopeScaledDepthBias = -2.0f;
+    // Roads already sit 3-5 cm above the terrain; only a tiny bias is needed. (With reversed Z a positive bias
+    // moves toward the camera.) A large constant bias would push roads in front of vehicles at a distance.
+    rd.DepthBias = 4;
+    rd.SlopeScaledDepthBias = 0.5f;
+    rd.DepthBiasClamp = 0.0f;
     dev->CreateRasterizerState(&rd, &m_rsDecal);
 
     D3D11_DEPTH_STENCIL_DESC dd{};
     dd.DepthEnable = TRUE;
     dd.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
-    dd.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+    dd.DepthFunc = D3D11_COMPARISON_GREATER_EQUAL; // reversed Z
     dev->CreateDepthStencilState(&dd, &m_dsDefault);
     dd.StencilEnable = TRUE;
     dd.StencilReadMask = dd.StencilWriteMask = 0xff;

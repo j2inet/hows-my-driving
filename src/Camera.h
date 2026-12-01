@@ -28,7 +28,9 @@ struct Camera
 
     DirectX::XMMATRIX Projection(float aspect) const
     {
-        return DirectX::XMMatrixPerspectiveFovRH(fovY, aspect, nearZ, farZ);
+        // Reversed Z: near and far are swapped so depth is 1 at the near plane and 0 at the far plane.
+        // Combined with a floating-point depth buffer this keeps precision nearly constant with distance.
+        return DirectX::XMMatrixPerspectiveFovRH(fovY, aspect, farZ, nearZ);
     }
 
     // World-space ray through a pixel.
