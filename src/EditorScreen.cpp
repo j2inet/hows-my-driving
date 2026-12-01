@@ -192,7 +192,12 @@ public:
             if (in.KeyPressed(VK_F5))
                 Play();
             if (in.KeyPressed(VK_HOME))
-                ResetCamera();
+            {
+                if (m_followTarget >= 0)
+                    ResetFollowLook();
+                else
+                    ResetCamera();
+            }
             if (m_state != SimState::Editing)
                 HandlePlayKeys();
             else if (in.KeyPressed(VK_ESCAPE))
@@ -211,6 +216,7 @@ public:
         // Camera + world picking
         const bool mouseFree = !ui.MouseOverUi() && !dialogOpen;
         UpdateCameraControls(dt, mouseFree);
+        UpdateFollowLook(mouseFree);
         m_cursorValid = PickTerrain(m_cursor);
 
         if (m_state == SimState::Editing)
@@ -339,6 +345,7 @@ private:
         m_movingObject = -1;
         m_hoverObject = -1;
         m_controlled = -1;
+        m_followTarget = -1;
         m_pendingRoad = false;
         m_roadDrawing = false;
         m_dialog = Dialog::None;
@@ -400,7 +407,7 @@ private:
 
     void UpdateCameraControls(float, bool mouseFree)
     {
-        if (m_controlled >= 0)
+        if (m_followTarget >= 0)
             return; // the follow camera is active
         Input& in = m_app.In();
         // Pan: click-and-drag with the middle mouse button.
@@ -454,28 +461,123 @@ private:
         ApplyEditorCamera();
     }
 
+    // Mouse look while following: moving the mouse over the 3D view orbits the camera around the vehicle,
+    // the wheel changes the distance. Home (or a middle click) puts the camera back behind the vehicle.
+    void UpdateFollowLook(bool mouseFree)
+    {
+        if (m_followTarget < 0)
+            return;
+        Input& in = m_app.In();
+        if (!mouseFree)
+            return;
+        if (in.MousePressed(2))
+        {
+            ResetFollowLook();
+            return;
+        }
+        m_lookYaw = WrapAngle(m_lookYaw - in.MouseDX() * 0.006f);
+        m_lookPitch = Clamp(m_lookPitch + in.MouseDY() * 0.005f, -0.35f, 1.2f);
+        if (in.Wheel() != 0)
+            m_followZoom = Clamp(m_followZoom * std::pow(0.88f, in.Wheel()), 0.35f, 5.0f);
+    }
+
+    void ResetFollowLook()
+    {
+        m_lookYaw = 0;
+        m_lookPitch = 0;
+        m_followZoom = 1;
+    }
+
     void UpdateFollowCamera(float dt)
     {
-        if (m_controlled < 0 || m_controlled >= static_cast<int>(m_scene.objects.size()))
+        if (m_followTarget < 0)
             return;
-        const SceneObject& o = m_scene.objects[m_controlled];
+        if (m_followTarget >= static_cast<int>(m_scene.objects.size()))
+        {
+            StopFollowing();
+            return;
+        }
+        const SceneObject& o = m_scene.objects[m_followTarget];
         float len = o.def ? std::max(2.0f, o.def->length) : 4.0f;
-        V2 back = FromAngle(o.heading) * -(len * 1.6f + 5.0f);
-        V3 desired = V3(o.position.xy() + back, o.position.z + std::max(2.5f, len * 0.45f) + 1.5f);
-        float k = 1.0f - std::exp(-dt * 6.0f);
+        // The camera trails the vehicle's heading smoothly; the mouse look offset is applied on top immediately.
         if (!m_followInitialized)
         {
-            m_followPos = desired;
+            m_followYaw = o.heading;
             m_followInitialized = true;
         }
-        m_followPos = m_followPos + (desired - m_followPos) * k;
-        V3 look = V3(o.position.xy() + FromAngle(o.heading) * (len * 0.5f), o.position.z + 1.2f);
-        V3 dir = Normalize(look - m_followPos);
-        m_camera.position = m_followPos;
+        float k = 1.0f - std::exp(-dt * 4.0f);
+        m_followYaw = WrapAngle(m_followYaw + WrapAngle(o.heading - m_followYaw) * k);
+
+        float dist = (len * 1.6f + 5.0f) * m_followZoom;
+        float height = std::max(2.5f, len * 0.45f) + 1.5f;
+        float elevation = Clamp(std::atan2(height, dist) + m_lookPitch, -0.3f, 1.45f);
+        float yaw = m_followYaw + m_lookYaw;
+        V3 pivot = V3(o.position.xy(), o.position.z + std::min(2.0f, 0.5f + len * 0.1f));
+        V3 offset(-std::cos(yaw) * std::cos(elevation), -std::sin(yaw) * std::cos(elevation), std::sin(elevation));
+        V3 pos = pivot + offset * dist;
+        // Keep the camera above the ground (and the water surface).
+        float floor = std::max(m_scene.terrain.HeightAt(pos.xy()), 0.0f) + 0.5f;
+        pos.z = std::max(pos.z, floor);
+        V3 dir = Normalize(pivot - pos);
+        m_camera.position = pos;
         m_camera.yaw = AngleOf(dir.xy());
         m_camera.pitch = std::asin(Clamp(dir.z, -0.999f, 0.999f));
         m_camera.nearZ = 0.1f;
         m_camera.farZ = 4000.0f;
+    }
+
+    void Follow(int index)
+    {
+        m_followTarget = index;
+        m_followInitialized = false;
+        ResetFollowLook();
+    }
+
+    void StopFollowing()
+    {
+        if (m_followTarget >= 0)
+            ApplyEditorCamera();
+        m_followTarget = -1;
+    }
+
+    // Objects that Tab cycles through: anything in the "vehicles" category, or failing that anything that moves.
+    std::vector<int> FollowableVehicles() const
+    {
+        std::vector<int> list;
+        for (size_t i = 0; i < m_scene.objects.size(); ++i)
+            if (m_scene.objects[i].def && m_scene.objects[i].def->category == "vehicles")
+                list.push_back(static_cast<int>(i));
+        if (list.empty())
+            for (size_t i = 0; i < m_scene.objects.size(); ++i)
+                if (m_scene.objects[i].settings.behavior != "stationary")
+                    list.push_back(static_cast<int>(i));
+        return list;
+    }
+
+    void CycleFollow(bool backwards)
+    {
+        auto list = FollowableVehicles();
+        if (list.empty())
+            return;
+        // Taking the camera elsewhere hands the controlled object back to its motion function.
+        ReleaseControl();
+        int next = backwards ? list.back() : list.front();
+        if (m_followTarget >= 0)
+        {
+            if (!backwards)
+            {
+                auto it = std::upper_bound(list.begin(), list.end(), m_followTarget);
+                next = it == list.end() ? list.front() : *it;
+            }
+            else
+            {
+                auto it = std::lower_bound(list.begin(), list.end(), m_followTarget);
+                next = it == list.begin() ? list.back() : *(it - 1);
+            }
+        }
+        Follow(next);
+        const SceneObject& o = m_scene.objects[next];
+        ShowToast(Loc().Format("play.following", { o.def ? o.def->DisplayName() : L"?" }));
     }
 
     Ray MouseRay() const
@@ -1168,6 +1270,7 @@ private:
     {
         StopRecording(true);
         ReleaseControl();
+        StopFollowing();
         m_app.Audio().StopAllLoops();
         if (m_state != SimState::Editing)
         {
@@ -1287,13 +1390,19 @@ private:
                 ReleaseControl();
                 m_controlled = list[k];
                 m_scene.objects[m_controlled].controlled = true;
-                m_followInitialized = false;
+                Follow(m_controlled);
                 ShowToast(Loc().Format("play.controlling",
                     { m_scene.objects[m_controlled].def ? m_scene.objects[m_controlled].def->DisplayName() : L"?" }));
             }
         }
+        if (in.KeyPressed(VK_TAB) || in.PadPressed(XINPUT_GAMEPAD_RIGHT_SHOULDER) ||
+            in.PadPressed(XINPUT_GAMEPAD_LEFT_SHOULDER))
+            CycleFollow(in.Shift() || in.PadPressed(XINPUT_GAMEPAD_LEFT_SHOULDER));
         if (in.KeyPressed(VK_ESCAPE) || in.PadPressed(XINPUT_GAMEPAD_BACK))
+        {
             ReleaseControl();
+            StopFollowing();
+        }
         if (m_controlled >= 0)
         {
             const SceneObject& o = m_scene.objects[m_controlled];
@@ -1322,10 +1431,9 @@ private:
 
     void ReleaseControl()
     {
+        // The camera keeps following the object; Esc or Reset returns to the free camera.
         if (m_controlled >= 0 && m_controlled < static_cast<int>(m_scene.objects.size()))
             m_scene.objects[m_controlled].controlled = false;
-        if (m_controlled >= 0)
-            ApplyEditorCamera();
         m_controlled = -1;
     }
 
@@ -1539,6 +1647,8 @@ private:
             auto list = ControllableObjects();
             if (m_controlled >= 0)
                 right = T("status.controlHelp");
+            else if (m_followTarget >= 0)
+                right = T("status.followHelp");
             else if (!list.empty())
             {
                 right = T("status.pickControl");
@@ -1550,6 +1660,8 @@ private:
             }
             else
                 right = T("status.resetToEdit");
+            if (m_followTarget < 0 && !FollowableVehicles().empty())
+                right = T("status.tabFollow") + L"   " + right;
         }
         else
             right = T("status.cameraHelp");
@@ -1670,8 +1782,10 @@ private:
     float m_camYaw = kPi * 0.5f;
     float m_camPitch = -89.9f * kDegToRad;
     bool m_panning = false, m_rotating = false;
-    V3 m_followPos;
+    int m_followTarget = -1;      // object the camera follows in play mode (-1 = free camera)
     bool m_followInitialized = false;
+    float m_followYaw = 0;        // smoothed vehicle heading
+    float m_lookYaw = 0, m_lookPitch = 0, m_followZoom = 1; // mouse look offsets
     V3 m_cursor;
     bool m_cursorValid = false;
 

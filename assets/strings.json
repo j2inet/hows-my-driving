@@ -154,7 +154,7 @@
       "play.controlling": "You are now controlling: {0}. Press Esc to let go.",
       "status.cursor": "X: {0} m   Y: {1} m   Elevation: {2} m",
       "status.cameraHelp": "Middle-drag: pan   Wheel: zoom   Right-drag: tilt   Home: reset view   Ctrl+Z: undo",
-      "status.controlHelp": "Right trigger / W: forward   Left trigger / S: back   Stick / A D: steer   A / H: horn   B / J: siren   Esc: release",
+      "status.controlHelp": "Right trigger / W: forward   Left trigger / S: back   Stick / A D: steer   A / H: horn   B / J: siren   Esc: release   Mouse: look",
       "status.pickControl": "Press a number to take control:",
       "status.resetToEdit": "Press Reset to return to editing.",
       "dialog.exitTitle": "Exit Scenario",
@@ -191,7 +191,10 @@
       "model.house": "House",
       "model.office": "Office building",
       "model.fast_food": "Fast food restaurant",
-      "model.retail": "Retail store"
+      "model.retail": "Retail store",
+      "play.following": "Following: {0}. Tab: next vehicle, Esc: free camera.",
+      "status.followHelp": "Tab / Shift+Tab: next / previous vehicle   Mouse: look around   Wheel: distance   Home: behind vehicle   1-0: take control   Esc: free camera",
+      "status.tabFollow": "Tab: follow a vehicle"
     },
     "ja-JP": {
       "app.title": "How's My Driving",
@@ -321,7 +324,7 @@
       "play.controlling": "{0} を操作中です。Esc で操作を解除します。",
       "status.cursor": "X: {0} m   Y: {1} m   標高: {2} m",
       "status.cameraHelp": "中ボタンドラッグ: 移動   ホイール: ズーム   右ドラッグ: 傾き   Home: 視点リセット   Ctrl+Z: 元に戻す",
-      "status.controlHelp": "右トリガー / W: 前進   左トリガー / S: 後退   スティック / A D: ステア   A / H: クラクション   B / J: サイレン   Esc: 解除",
+      "status.controlHelp": "右トリガー / W: 前進   左トリガー / S: 後退   スティック / A D: ステア   A / H: クラクション   B / J: サイレン   Esc: 解除   マウス: 見回す",
       "status.pickControl": "番号キーで操作対象を選択:",
       "status.resetToEdit": "リセットを押すと編集に戻ります。",
       "dialog.exitTitle": "シナリオを終了",
@@ -358,7 +361,10 @@
       "model.house": "家",
       "model.office": "オフィスビル",
       "model.fast_food": "ファストフード店",
-      "model.retail": "小売店"
+      "model.retail": "小売店",
+      "play.following": "追従中: {0}。Tab: 次の乗り物、Esc: 自由カメラ。",
+      "status.followHelp": "Tab / Shift+Tab: 次 / 前の乗り物   マウス: 見回す   ホイール: 距離   Home: 後方に戻す   1-0: 操作する   Esc: 自由カメラ",
+      "status.tabFollow": "Tab: 乗り物を追従"
     },
     "es-ES": {
       "app.title": "How's My Driving",
@@ -488,7 +494,7 @@
       "play.controlling": "Ahora controlas: {0}. Pulsa Esc para soltarlo.",
       "status.cursor": "X: {0} m   Y: {1} m   Elevación: {2} m",
       "status.cameraHelp": "Arrastrar con botón central: desplazar   Rueda: zoom   Arrastrar con derecho: inclinar   Inicio: restablecer   Ctrl+Z: deshacer",
-      "status.controlHelp": "Gatillo derecho / W: avanzar   Gatillo izquierdo / S: atrás   Stick / A D: girar   A / H: claxon   B / J: sirena   Esc: soltar",
+      "status.controlHelp": "Gatillo derecho / W: avanzar   Gatillo izquierdo / S: atrás   Stick / A D: girar   A / H: claxon   B / J: sirena   Esc: soltar   Ratón: mirar",
       "status.pickControl": "Pulsa un número para tomar el control:",
       "status.resetToEdit": "Pulsa Reiniciar para volver a editar.",
       "dialog.exitTitle": "Salir del escenario",
@@ -525,7 +531,10 @@
       "model.house": "Casa",
       "model.office": "Edificio de oficinas",
       "model.fast_food": "Restaurante de comida rápida",
-      "model.retail": "Tienda"
+      "model.retail": "Tienda",
+      "play.following": "Siguiendo: {0}. Tab: siguiente vehículo, Esc: cámara libre.",
+      "status.followHelp": "Tab / Mayús+Tab: siguiente / anterior   Ratón: mirar   Rueda: distancia   Inicio: detrás   1-0: controlar   Esc: cámara libre",
+      "status.tabFollow": "Tab: seguir un vehículo"
     },
     "fr-FR": {
       "app.title": "How's My Driving",
@@ -655,7 +664,7 @@
       "play.controlling": "Vous contrôlez : {0}. Appuyez sur Échap pour relâcher.",
       "status.cursor": "X : {0} m   Y : {1} m   Altitude : {2} m",
       "status.cameraHelp": "Glisser bouton central : déplacer   Molette : zoom   Glisser clic droit : inclinaison   Début : réinitialiser   Ctrl+Z : annuler",
-      "status.controlHelp": "Gâchette droite / W : avancer   Gâchette gauche / S : reculer   Stick / A D : diriger   A / H : klaxon   B / J : sirène   Échap : relâcher",
+      "status.controlHelp": "Gâchette droite / W : avancer   Gâchette gauche / S : reculer   Stick / A D : diriger   A / H : klaxon   B / J : sirène   Échap : relâcher   Souris : regarder",
       "status.pickControl": "Appuyez sur un chiffre pour prendre le contrôle :",
       "status.resetToEdit": "Appuyez sur Réinitialiser pour revenir à l'édition.",
       "dialog.exitTitle": "Quitter le scénario",
@@ -692,7 +701,10 @@
       "model.house": "Maison",
       "model.office": "Immeuble de bureaux",
       "model.fast_food": "Restauration rapide",
-      "model.retail": "Magasin"
+      "model.retail": "Magasin",
+      "play.following": "Suivi : {0}. Tab : véhicule suivant, Échap : caméra libre.",
+      "status.followHelp": "Tab / Maj+Tab : suivant / précédent   Souris : regarder   Molette : distance   Début : derrière   1-0 : contrôler   Échap : caméra libre",
+      "status.tabFollow": "Tab : suivre un véhicule"
     },
     "de-DE": {
       "app.title": "How's My Driving",
@@ -822,7 +834,7 @@
       "play.controlling": "Du steuerst jetzt: {0}. Esc gibt die Steuerung ab.",
       "status.cursor": "X: {0} m   Y: {1} m   Höhe: {2} m",
       "status.cameraHelp": "Mittlere Taste ziehen: verschieben   Rad: zoomen   Rechts ziehen: neigen   Pos1: Ansicht zurücksetzen   Strg+Z: rückgängig",
-      "status.controlHelp": "Rechter Trigger / W: vorwärts   Linker Trigger / S: zurück   Stick / A D: lenken   A / H: Hupe   B / J: Sirene   Esc: loslassen",
+      "status.controlHelp": "Rechter Trigger / W: vorwärts   Linker Trigger / S: zurück   Stick / A D: lenken   A / H: Hupe   B / J: Sirene   Esc: loslassen   Maus: umsehen",
       "status.pickControl": "Drücke eine Zahl, um zu steuern:",
       "status.resetToEdit": "Drücke Zurücksetzen, um wieder zu bearbeiten.",
       "dialog.exitTitle": "Szenario verlassen",
@@ -859,7 +871,10 @@
       "model.house": "Haus",
       "model.office": "Bürogebäude",
       "model.fast_food": "Schnellrestaurant",
-      "model.retail": "Einzelhandelsgeschäft"
+      "model.retail": "Einzelhandelsgeschäft",
+      "play.following": "Verfolge: {0}. Tab: nächstes Fahrzeug, Esc: freie Kamera.",
+      "status.followHelp": "Tab / Umschalt+Tab: nächstes / vorheriges   Maus: umsehen   Rad: Abstand   Pos1: hinter das Fahrzeug   1-0: steuern   Esc: freie Kamera",
+      "status.tabFollow": "Tab: Fahrzeug verfolgen"
     },
     "ru-RU": {
       "app.title": "How's My Driving",
@@ -989,7 +1004,7 @@
       "play.controlling": "Вы управляете: {0}. Нажмите Esc, чтобы отпустить.",
       "status.cursor": "X: {0} м   Y: {1} м   Высота: {2} м",
       "status.cameraHelp": "Средняя кнопка: сдвиг   Колесо: масштаб   Правая кнопка: наклон   Home: сброс вида   Ctrl+Z: отмена",
-      "status.controlHelp": "Правый курок / W: вперёд   Левый курок / S: назад   Стик / A D: руль   A / H: гудок   B / J: сирена   Esc: отпустить",
+      "status.controlHelp": "Правый курок / W: вперёд   Левый курок / S: назад   Стик / A D: руль   A / H: гудок   B / J: сирена   Esc: отпустить   Мышь: обзор",
       "status.pickControl": "Нажмите цифру, чтобы взять управление:",
       "status.resetToEdit": "Нажмите «Сброс», чтобы вернуться к редактированию.",
       "dialog.exitTitle": "Выход из сценария",
@@ -1026,7 +1041,10 @@
       "model.house": "Дом",
       "model.office": "Офисное здание",
       "model.fast_food": "Кафе быстрого питания",
-      "model.retail": "Магазин"
+      "model.retail": "Магазин",
+      "play.following": "Слежение: {0}. Tab — следующий транспорт, Esc — свободная камера.",
+      "status.followHelp": "Tab / Shift+Tab: следующий / предыдущий   Мышь: обзор   Колесо: расстояние   Home: сзади   1-0: управлять   Esc: свободная камера",
+      "status.tabFollow": "Tab: следить за транспортом"
     }
   }
 }
