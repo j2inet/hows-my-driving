@@ -69,6 +69,9 @@
     <ClCompile Include="src\Simulation.cpp">
       <Filter>Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="src\SpaceMouse.cpp">
+      <Filter>Platform</Filter>
+    </ClCompile>
     <ClCompile Include="src\Terrain.cpp">
       <Filter>Simulation</Filter>
     </ClCompile>
@@ -136,6 +139,9 @@
     </ClInclude>
     <ClInclude Include="src\Simulation.h">
       <Filter>Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="src\SpaceMouse.h">
+      <Filter>Platform</Filter>
     </ClInclude>
     <ClInclude Include="src\Terrain.h">
       <Filter>Simulation</Filter>

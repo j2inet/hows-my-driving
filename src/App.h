@@ -8,6 +8,7 @@
 #include "SceneRenderer.h"
 #include "Settings.h"
 #include "Simulation.h"
+#include "SpaceMouse.h"
 #include "Ui.h"
 
 class App;
@@ -66,6 +67,7 @@ public:
 
     Graphics& Gfx() { return m_gfx; }
     Input& In() { return m_input; }
+    SpaceMouse& Ndof() { return m_spaceMouse; }
     Ui& UI() { return m_ui; }
     AudioEngine& Audio() { return m_audio; }
     ModelLibrary& Models() { return m_models; }
@@ -90,6 +92,7 @@ private:
 
     Graphics m_gfx;
     Input m_input;
+    SpaceMouse m_spaceMouse;
     Ui m_ui;
     AudioEngine m_audio;
     ModelLibrary m_models;

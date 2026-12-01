@@ -194,7 +194,11 @@
       "model.retail": "Retail store",
       "play.following": "Following: {0}. Tab: next vehicle, Esc: free camera.",
       "status.followHelp": "Tab / Shift+Tab: next / previous vehicle   Mouse: look around   Wheel: distance   Home: behind vehicle   1-0: take control   Esc: free camera",
-      "status.tabFollow": "Tab: follow a vehicle"
+      "status.tabFollow": "Tab: follow a vehicle",
+      "settings.spaceMouse": "3D mouse (3Dconnexion) camera control",
+      "settings.spaceMouseSpeed": "3D mouse speed",
+      "settings.spaceMouseDetected": "3D mouse detected.",
+      "settings.spaceMouseNotDetected": "No 3D mouse input yet – move the cap to test it."
     },
     "ja-JP": {
       "app.title": "How's My Driving",
@@ -364,7 +368,11 @@
       "model.retail": "小売店",
       "play.following": "追従中: {0}。Tab: 次の乗り物、Esc: 自由カメラ。",
       "status.followHelp": "Tab / Shift+Tab: 次 / 前の乗り物   マウス: 見回す   ホイール: 距離   Home: 後方に戻す   1-0: 操作する   Esc: 自由カメラ",
-      "status.tabFollow": "Tab: 乗り物を追従"
+      "status.tabFollow": "Tab: 乗り物を追従",
+      "settings.spaceMouse": "3D マウス (3Dconnexion) でカメラ操作",
+      "settings.spaceMouseSpeed": "3D マウスの速度",
+      "settings.spaceMouseDetected": "3D マウスを検出しました。",
+      "settings.spaceMouseNotDetected": "3D マウスの入力はまだありません。キャップを動かして確認してください。"
     },
     "es-ES": {
       "app.title": "How's My Driving",
@@ -534,7 +542,11 @@
       "model.retail": "Tienda",
       "play.following": "Siguiendo: {0}. Tab: siguiente vehículo, Esc: cámara libre.",
       "status.followHelp": "Tab / Mayús+Tab: siguiente / anterior   Ratón: mirar   Rueda: distancia   Inicio: detrás   1-0: controlar   Esc: cámara libre",
-      "status.tabFollow": "Tab: seguir un vehículo"
+      "status.tabFollow": "Tab: seguir un vehículo",
+      "settings.spaceMouse": "Control de cámara con ratón 3D (3Dconnexion)",
+      "settings.spaceMouseSpeed": "Velocidad del ratón 3D",
+      "settings.spaceMouseDetected": "Ratón 3D detectado.",
+      "settings.spaceMouseNotDetected": "Aún no hay entrada del ratón 3D: mueve el capuchón para probarlo."
     },
     "fr-FR": {
       "app.title": "How's My Driving",
@@ -704,7 +716,11 @@
       "model.retail": "Magasin",
       "play.following": "Suivi : {0}. Tab : véhicule suivant, Échap : caméra libre.",
       "status.followHelp": "Tab / Maj+Tab : suivant / précédent   Souris : regarder   Molette : distance   Début : derrière   1-0 : contrôler   Échap : caméra libre",
-      "status.tabFollow": "Tab : suivre un véhicule"
+      "status.tabFollow": "Tab : suivre un véhicule",
+      "settings.spaceMouse": "Contrôle de la caméra à la souris 3D (3Dconnexion)",
+      "settings.spaceMouseSpeed": "Vitesse de la souris 3D",
+      "settings.spaceMouseDetected": "Souris 3D détectée.",
+      "settings.spaceMouseNotDetected": "Aucune entrée de la souris 3D pour l'instant – bougez le capuchon pour la tester."
     },
     "de-DE": {
       "app.title": "How's My Driving",
@@ -874,7 +890,11 @@
       "model.retail": "Einzelhandelsgeschäft",
       "play.following": "Verfolge: {0}. Tab: nächstes Fahrzeug, Esc: freie Kamera.",
       "status.followHelp": "Tab / Umschalt+Tab: nächstes / vorheriges   Maus: umsehen   Rad: Abstand   Pos1: hinter das Fahrzeug   1-0: steuern   Esc: freie Kamera",
-      "status.tabFollow": "Tab: Fahrzeug verfolgen"
+      "status.tabFollow": "Tab: Fahrzeug verfolgen",
+      "settings.spaceMouse": "Kamerasteuerung mit 3D-Maus (3Dconnexion)",
+      "settings.spaceMouseSpeed": "Geschwindigkeit der 3D-Maus",
+      "settings.spaceMouseDetected": "3D-Maus erkannt.",
+      "settings.spaceMouseNotDetected": "Noch keine Eingabe der 3D-Maus – bewege die Kappe zum Testen."
     },
     "ru-RU": {
       "app.title": "How's My Driving",
@@ -1044,7 +1064,11 @@
       "model.retail": "Магазин",
       "play.following": "Слежение: {0}. Tab — следующий транспорт, Esc — свободная камера.",
       "status.followHelp": "Tab / Shift+Tab: следующий / предыдущий   Мышь: обзор   Колесо: расстояние   Home: сзади   1-0: управлять   Esc: свободная камера",
-      "status.tabFollow": "Tab: следить за транспортом"
+      "status.tabFollow": "Tab: следить за транспортом",
+      "settings.spaceMouse": "Управление камерой 3D-мышью (3Dconnexion)",
+      "settings.spaceMouseSpeed": "Скорость 3D-мыши",
+      "settings.spaceMouseDetected": "3D-мышь обнаружена.",
+      "settings.spaceMouseNotDetected": "Сигнала от 3D-мыши пока нет — сдвиньте колпачок для проверки."
     }
   }
 }

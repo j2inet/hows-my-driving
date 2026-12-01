@@ -324,6 +324,15 @@ public:
         if (ui.Button(T("settings.testSound"), false))
             m_app.Audio().PlayEffect("horn");
 
+        // 3Dconnexion 3D mouse
+        bool ndofChanged = ui.Toggle(T("settings.spaceMouse"), s.spaceMouseEnabled);
+        if (s.spaceMouseEnabled)
+            ndofChanged |= ui.Slider(T("settings.spaceMouseSpeed"), s.spaceMouseSpeed, 0.2f, 3.0f, L"%.1f\u00D7");
+        if (ndofChanged)
+            m_app.Ndof().Configure(s.spaceMouseEnabled, s.spaceMouseSpeed, s.spaceMouseInvert);
+        ui.Label(m_app.Ndof().Detected() ? T("settings.spaceMouseDetected") : T("settings.spaceMouseNotDetected"),
+            UiColors::TextDim, 12);
+
         std::vector<std::wstring> langNames;
         for (auto& l : Loc().Languages())
             langNames.push_back(l.name);

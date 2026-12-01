@@ -191,7 +191,10 @@ public:
                 OpenSave(false);
             if (in.KeyPressed(VK_F5))
                 Play();
-            if (in.KeyPressed(VK_HOME))
+            // 3D mouse buttons: left button = reset view (like Home), right button = follow next vehicle (like Tab).
+            if (m_app.Ndof().ButtonPressed(1) && m_state != SimState::Editing)
+                CycleFollow(false);
+            if (in.KeyPressed(VK_HOME) || m_app.Ndof().ButtonPressed(0))
             {
                 if (m_followTarget >= 0)
                     ResetFollowLook();
@@ -216,7 +219,7 @@ public:
         // Camera + world picking
         const bool mouseFree = !ui.MouseOverUi() && !dialogOpen;
         UpdateCameraControls(dt, mouseFree);
-        UpdateFollowLook(mouseFree);
+        UpdateFollowLook(dt, mouseFree && !dialogOpen, !dialogOpen);
         m_cursorValid = PickTerrain(m_cursor);
 
         if (m_state == SimState::Editing)
@@ -405,11 +408,28 @@ private:
         return 2.0f * dist * std::tan(m_camera.fovY * 0.5f) / m_app.Gfx().Height();
     }
 
-    void UpdateCameraControls(float, bool mouseFree)
+    void UpdateCameraControls(float dt, bool mouseFree)
     {
         if (m_followTarget >= 0)
             return; // the follow camera is active
         Input& in = m_app.In();
+        // 3D mouse: push to pan, pull/press to raise/lower, twist to rotate, tilt to change the viewing angle.
+        if (m_dialog == Dialog::None)
+        {
+            const SpaceMouse& sm = m_app.Ndof();
+            if (sm.Active())
+            {
+                V2 up = FromAngle(m_camYaw);
+                V2 right(up.y, -up.x);
+                float pan = std::max(2.0f, m_camHeight * 1.5f) * dt; // metres at full deflection
+                m_camTarget += right * (sm.Value(SpaceMouse::PanRight) * pan);
+                m_camTarget += up * (sm.Value(SpaceMouse::PanForward) * pan);
+                m_camHeight = Clamp(m_camHeight * std::exp(sm.Value(SpaceMouse::Lift) * 1.5f * dt), 0.5f, 2500.0f);
+                m_camYaw += sm.Value(SpaceMouse::Spin) * 1.6f * dt;
+                m_camPitch = Clamp(m_camPitch + sm.Value(SpaceMouse::Tilt) * 1.2f * dt, -89.9f * kDegToRad,
+                    -12.0f * kDegToRad);
+            }
+        }
         // Pan: click-and-drag with the middle mouse button.
         if (in.MousePressed(2) && mouseFree)
             m_panning = true;
@@ -463,11 +483,20 @@ private:
 
     // Mouse look while following: moving the mouse over the 3D view orbits the camera around the vehicle,
     // the wheel changes the distance. Home (or a middle click) puts the camera back behind the vehicle.
-    void UpdateFollowLook(bool mouseFree)
+    void UpdateFollowLook(float dt, bool mouseFree, bool ndofAllowed)
     {
         if (m_followTarget < 0)
             return;
         Input& in = m_app.In();
+        // 3D mouse: twist or push sideways to orbit, tilt or lift to raise the view, push forward to move closer.
+        const SpaceMouse& sm = m_app.Ndof();
+        if (ndofAllowed && sm.Active())
+        {
+            m_lookYaw = WrapAngle(m_lookYaw + (sm.Value(SpaceMouse::Spin) * 1.8f - sm.Value(SpaceMouse::PanRight) * 1.4f) * dt);
+            m_lookPitch = Clamp(m_lookPitch + (sm.Value(SpaceMouse::Tilt) + sm.Value(SpaceMouse::Lift)) * 1.1f * dt,
+                -0.35f, 1.2f);
+            m_followZoom = Clamp(m_followZoom * std::exp(-sm.Value(SpaceMouse::PanForward) * 1.3f * dt), 0.35f, 5.0f);
+        }
         if (!mouseFree)
             return;
         if (in.MousePressed(2))

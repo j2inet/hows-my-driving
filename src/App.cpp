@@ -70,6 +70,8 @@ bool App::Initialize(HINSTANCE instance, int showCommand)
     Loc().SetLanguage(m_settings.language);
 
     CreateMainWindow(showCommand);
+    m_spaceMouse.Register(m_hwnd);
+    m_spaceMouse.Configure(m_settings.spaceMouseEnabled, m_settings.spaceMouseSpeed, m_settings.spaceMouseInvert);
     RECT rc{};
     GetClientRect(m_hwnd, &rc);
     if (!m_gfx.Initialize(m_hwnd, m_settings.width, m_settings.height))
@@ -170,6 +172,7 @@ void App::ApplySettings(bool displayChanged)
     SetWindowTextW(m_hwnd, T("app.title").c_str());
     m_audio.SetMusicVolume(m_settings.musicVolume);
     m_audio.SetEffectsVolume(m_settings.soundVolume);
+    m_spaceMouse.Configure(m_settings.spaceMouseEnabled, m_settings.spaceMouseSpeed, m_settings.spaceMouseInvert);
     if (displayChanged)
         ApplyWindowMode();
     m_settings.Save();
@@ -235,6 +238,9 @@ LRESULT App::HandleMessage(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         }
         return 0;
     }
+    case WM_INPUT:
+        m_spaceMouse.HandleRawInput(lp);
+        break; // DefWindowProc must still see WM_INPUT
     case WM_MOUSEWHEEL:
     case WM_KEYDOWN:
     case WM_KEYUP:
@@ -320,6 +326,7 @@ int App::Run()
     while (!m_quit)
     {
         m_input.BeginFrame();
+        m_spaceMouse.BeginFrame();
         while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE))
         {
             if (msg.message == WM_QUIT)

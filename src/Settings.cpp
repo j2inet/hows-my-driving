@@ -16,6 +16,11 @@ void Settings::Load()
     musicVolume = std::clamp(j.value("musicVolume", musicVolume), 0.0f, 1.0f);
     language = j.value("language", language);
     lastScenario = Paths::ToWide(j.value("lastScenario", std::string()));
+    spaceMouseEnabled = j.value("spaceMouseEnabled", spaceMouseEnabled);
+    spaceMouseSpeed = std::clamp(j.value("spaceMouseSpeed", spaceMouseSpeed), 0.2f, 3.0f);
+    if (j.contains("spaceMouseInvert") && j["spaceMouseInvert"].is_array())
+        for (size_t i = 0; i < spaceMouseInvert.size() && i < j["spaceMouseInvert"].size(); ++i)
+            spaceMouseInvert[i] = j["spaceMouseInvert"][i].is_boolean() && j["spaceMouseInvert"][i].get<bool>();
 }
 
 void Settings::Save() const
@@ -28,5 +33,8 @@ void Settings::Save() const
     j["musicVolume"] = musicVolume;
     j["language"] = language;
     j["lastScenario"] = Paths::ToUtf8(lastScenario);
+    j["spaceMouseEnabled"] = spaceMouseEnabled;
+    j["spaceMouseSpeed"] = spaceMouseSpeed;
+    j["spaceMouseInvert"] = spaceMouseInvert;
     Paths::WriteTextFile(FilePath(), j.dump(2));
 }

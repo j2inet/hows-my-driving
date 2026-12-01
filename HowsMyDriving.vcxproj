@@ -207,6 +207,7 @@
     <ClCompile Include="src\SceneRenderer.cpp" />
     <ClCompile Include="src\Settings.cpp" />
     <ClCompile Include="src\Simulation.cpp" />
+    <ClCompile Include="src\SpaceMouse.cpp" />
     <ClCompile Include="src\Terrain.cpp" />
     <ClCompile Include="src\Ui.cpp" />
     <ClCompile Include="src\VideoRecorder.cpp" />
@@ -236,6 +237,7 @@
     <ClInclude Include="src\Settings.h" />
     <ClInclude Include="src\Shaders.h" />
     <ClInclude Include="src\Simulation.h" />
+    <ClInclude Include="src\SpaceMouse.h" />
     <ClInclude Include="src\Terrain.h" />
     <ClInclude Include="src\Ui.h" />
     <ClInclude Include="src\UndoStack.h" />

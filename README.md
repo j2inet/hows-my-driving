@@ -98,6 +98,22 @@ backward (force scales with the trigger), the left stick steers. Keyboard fallba
 arrow keys. A / H sounds the horn, B / J toggles a siren (on models that define one). Esc releases
 control back to the motion function.
 
+**3D mouse (3Dconnexion)** – a SpaceMouse / SpaceNavigator moves the camera in edit mode and in
+play mode. It is read through the Raw Input HID interface documented by the 3DxWare SDK, so it needs
+only the 3DxWare driver (no SDK DLLs), and only while the window has focus.
+
+| Cap motion | Free camera (edit and play) | Follow camera (play) |
+| --- | --- | --- |
+| Push left / right / forward / back | pan | sideways: orbit around the vehicle; forward / back: closer / farther |
+| Pull up / press down | raise / lower the camera | raise / lower the view |
+| Twist | rotate the view | orbit around the vehicle |
+| Tilt forward / back | change the viewing angle | raise / lower the view |
+| Left button | reset the view (like Home) | put the camera behind the vehicle |
+| Right button | – | follow the next vehicle (like Tab) |
+
+Settings has an on/off switch and a speed slider. If an axis moves the wrong way for your device, set
+`"spaceMouseInvert": [panRight, panForward, lift, tilt, roll, spin]` (true/false) in `settings.json`.
+
 **Saving** – a scenario loaded from the application's asset folder (or a new one) asks for a title and
 is saved as a new file in the user folder. A scenario from the user folder shows its title with
 **Save** (overwrite) and **Save Copy** (new file). Exiting with unsaved changes asks whether to save.

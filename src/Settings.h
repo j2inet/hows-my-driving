@@ -11,6 +11,9 @@ struct Settings
     float musicVolume = 0.6f;    // 0..1 music volume
     std::string language = "";   // empty = detect from the OS
     std::wstring lastScenario;   // full path of the most recent scenario
+    bool spaceMouseEnabled = true;          // 3Dconnexion 3D mouse camera control
+    float spaceMouseSpeed = 1.0f;           // 0.2..3 multiplier
+    std::array<bool, 6> spaceMouseInvert{}; // pan right, pan forward, lift, tilt, roll, spin
 
     void Load();
     void Save() const;
