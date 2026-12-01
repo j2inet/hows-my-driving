@@ -556,40 +556,63 @@ void Simulation::Integrate(SceneObject& o, MotionContext& ctx, Scenario& scene, 
 
 float Simulation::IntegrateVertical(SceneObject& o, const Scenario& scene, V2 pos, float ground, float dt)
 {
-    const float prevZ = o.position.z;
-    // Vertical speed the ground imposes while driving over it: terrain gradient along the velocity.
-    // (Computed from the terrain slope, not from height differences, so the 3 cm step onto a road surface
-    // doesn't register as a jump.)
-    V3 n = scene.terrain.NormalAt(pos.x, pos.y);
-    float groundVz = n.z > 0.05f ? -(n.x * o.velocity.x + n.y * o.velocity.y) / n.z : 0.0f;
-
-    if (o.airborne)
+    // Simple suspension: the body is a mass on a spring-damper above the ground contact.
+    //  - The spring is preloaded with the object's weight, so at rest the origin sits exactly on the ground.
+    //  - The spring/damper can only push. Once the body rises past full extension (where the preload is used
+    //    up) the wheels leave the ground and the body falls at 9.81 m/s^2.
+    //  - The contact height is averaged between the front and back axles, so the wheelbase smooths sharp
+    //    crests and dips the way a real vehicle does.
+    //  - A bump stop limits compression on hard landings.
+    float frequency = 3.0f, dampingRatio = 0.7f, travel = 0.05f; // stiff defaults for non-vehicles
+    if (o.def)
     {
-        // Ballistic flight: gravity pulls the object back down at 9.81 m/s^2.
-        o.verticalSpeed -= kGravity * dt;
-        float z = prevZ + o.verticalSpeed * dt;
-        if (z > ground)
-            return z;
-        // Landed.
-        if (o.verticalSpeed < -3.0f)
-            m_collisions.push_back({ V3(pos, ground), -o.verticalSpeed * 0.5f });
-        o.airborne = false;
-        o.verticalSpeed = groundVz;
-        return ground;
+        frequency = o.def->suspensionFrequency;
+        dampingRatio = o.def->suspensionDamping;
+        travel = o.def->suspensionTravel;
     }
+    const float omega = 2.0f * kPi * std::max(0.2f, frequency);
+    const float k = omega * omega;                        // spring rate per unit mass (1/s^2)
+    const float c = 2.0f * std::max(0.0f, dampingRatio) * omega; // damping per unit mass (1/s)
+    const float extension = kGravity / k;                 // rebound distance at which the wheels unload
 
-    // On the ground: where would momentum alone carry the object this step? If the ground falls away faster
-    // than gravity can pull the object down (a crest or the end of a ramp), it leaves the ground.
-    const float kLaunchClearance = 0.03f; // ignore tiny bumps (suspension travel)
-    float zBallistic = prevZ + o.verticalSpeed * dt - 0.5f * kGravity * dt * dt;
-    if (o.verticalSpeed > 0.5f && zBallistic > ground + kLaunchClearance)
+    const Terrain& terrain = scene.terrain;
+    const float halfBase = o.def ? std::max(0.2f, o.def->length * 0.4f) : 0.3f;
+    const V2 f = FromAngle(o.heading);
+    const V2 front = pos + f * halfBase, back = pos - f * halfBase;
+    const float roadLift = ground - terrain.HeightAt(pos); // road surface thickness (0 off-road)
+    const float contact = 0.5f * (terrain.HeightAt(front) + terrain.HeightAt(back)) + roadLift;
+    // How fast the contact height changes as the object moves (terrain gradient along the velocity). Using
+    // the gradient rather than height differences keeps the 3 cm step onto a road from kicking the body.
+    auto slopeSpeed = [&](V2 p) {
+        V3 n = terrain.NormalAt(p.x, p.y);
+        return n.z > 0.05f ? -(n.x * o.velocity.x + n.y * o.velocity.y) / n.z : 0.0f;
+    };
+    const float contactVz = 0.5f * (slopeSpeed(front) + slopeSpeed(back));
+
+    float z = o.position.z;
+    float vz = o.verticalSpeed;
+    const bool wasAirborne = o.airborne;
+    const float compression = contact - z; // positive when the body is below its rest height
+    float accel = -kGravity;
+    if (compression > -extension)
+        accel += std::max(0.0f, kGravity + k * compression - c * (vz - contactVz));
+    vz += accel * dt;
+    z += vz * dt;
+
+    // Bump stop: the suspension can't compress further than its travel.
+    if (contact - z > travel)
     {
-        o.airborne = true;
-        o.verticalSpeed -= kGravity * dt;
-        return zBallistic;
+        float impact = contactVz - vz;
+        if (impact > 3.0f)
+            m_collisions.push_back({ V3(pos, contact), impact * 0.5f });
+        z = contact - travel;
+        vz = std::max(vz, contactVz);
     }
-    o.verticalSpeed = groundVz;
-    return ground;
+    o.airborne = (contact - z) < -extension;
+    if (wasAirborne && !o.airborne && contactVz - vz > 4.0f)
+        m_collisions.push_back({ V3(pos, contact), (contactVz - vz) * 0.4f }); // heavy landing
+    o.verticalSpeed = vz;
+    return z;
 }
 
 void Simulation::UpdateTilt(SceneObject& o, const Scenario& scene, bool grounded, float dt)

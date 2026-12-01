@@ -612,6 +612,14 @@ void ModelLibrary::Scan(const std::vector<fs::path>& assetRoots)
             }
             def->autoAnimation = j.value("autoAnimation", std::string());
             def->tiltWithGround = j.value("tiltWithGround", def->category == "vehicles");
+            {
+                // Vehicles default to a soft road-car suspension; other objects are nearly rigid.
+                const bool vehicle = def->category == "vehicles";
+                json susp = j.value("suspension", json::object());
+                def->suspensionFrequency = std::clamp(susp.value("frequency", vehicle ? 1.5f : 3.0f), 0.3f, 10.0f);
+                def->suspensionDamping = std::clamp(susp.value("damping", vehicle ? 0.45f : 0.7f), 0.0f, 3.0f);
+                def->suspensionTravel = std::clamp(susp.value("travel", vehicle ? 0.15f : 0.05f), 0.0f, 2.0f);
+            }
             if (j.contains("sounds") && j["sounds"].is_object())
                 for (auto& [k, v] : j["sounds"].items())
                     if (v.is_string())

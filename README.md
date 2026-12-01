@@ -135,10 +135,12 @@ drive force (physics-interactive objects) or a target speed (others) and a headi
 * **fly** – holds 40 m above the ground and curves 2° per metre travelled.
 * **stationary**, **drift** – no propulsion (drift keeps its momentum and floats on water).
 
-Physics-interactive objects on the ground also carry vertical momentum: driving up a slope gives them
-upward speed, and if the ground falls away faster than gravity can pull them down (a crest, the top
-of a ramp) they leave the ground and fly ballistically, accelerating back down at 9.81 m/s² with no
-steering or traction until they land (hard landings play the collision sound).
+Physics-interactive objects on the ground also carry vertical momentum through a simple suspension:
+the body rides on a spring-damper over the ground height averaged between its front and back axles.
+Driving up a slope gives the body upward speed; if the ground falls away faster than the extending
+springs and gravity can follow (a crest, the top of a ramp) the wheels leave the ground and the
+object falls back at 9.81 m/s² with no steering or traction until it lands, where the springs absorb
+the impact (a bump stop limits compression, and hard landings play the collision sound).
 
 Objects with Physics Interactive enabled have momentum: drive force, rolling resistance and drag,
 lateral grip that limits sideways sliding, a turn rate in degrees per metre travelled (0 = turns
@@ -179,6 +181,9 @@ Behaviour mode selector automatically.
 * `name` is a key in `strings.json` or a literal name.
 * Colliders are rectangular solids in object space (metres, Z-up: +X forward, +Y left, +Z up).
 * `autoAnimation` plays all the time (e.g. trees swaying, a rotating sign).
+* `suspension` – `{ "frequency": 1.5, "damping": 0.45, "travel": 0.15 }`: natural frequency in Hz (lower is
+  softer), damping ratio (1 = critically damped) and maximum compression in metres. Defaults are a soft
+  road-car setup for the `vehicles` category and a nearly rigid one for everything else.
 * `tiltWithGround` (default `true` for the `vehicles` category, `false` otherwise) makes the model pitch
   and roll with the slope of the ground under its footprint while it is on the ground. Aircraft in the
   air and boats floating on water stay level; a boat that runs aground tilts.

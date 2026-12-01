@@ -148,6 +148,10 @@ struct ModelDef
     std::string stationaryAnimation;
     std::string autoAnimation; // always plays, even when the simulation is paused
     bool tiltWithGround = false; // pitch/roll to follow the slope under the object (default: vehicles)
+    // Suspension (physics-interactive objects on the ground).
+    float suspensionFrequency = 3.0f; // natural frequency in Hz (lower = softer)
+    float suspensionDamping = 0.7f;   // damping ratio (1 = critically damped)
+    float suspensionTravel = 0.05f;   // maximum compression in metres before the bump stop
     std::map<std::string, std::string> sounds; // "horn" / "siren" -> effect name
 
     // Lazily loaded visual and runtime data.
