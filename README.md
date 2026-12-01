@@ -76,8 +76,8 @@ appears only while that mode is active.
   are moved by the minimum amount needed to keep the slope within *Maximum Slope* (0.1–4, spaced
   logarithmically), cascading outward. Elevations are clamped to −20…50 m. Below 0 m the ground is
   drawn grey under a transparent blue water plane.
-* **Roads** – 1-way roads, 2-way roads and walking paths. Click two spots for a straight segment or
-  hold and drag to draw a path. Lanes are 3.6 m wide, walking paths 1.2 m. Lane counts per side and
+* **Roads** – 1-way roads, 2-way roads and walking paths. Click to start a road and keep clicking to add
+  straight segments to it; Esc (or a right-click) finishes the road. Or hold and drag to draw a path. Lanes are 3.6 m wide, walking paths 1.2 m. Lane counts per side and
   the speed limit (km/h) are set in the panel. Roads follow the terrain. End points snap to nearby road
   ends so vehicles can continue from one road onto the next.
 * **Objects** – pick a model from the palette and click the terrain to place it (its origin rests on

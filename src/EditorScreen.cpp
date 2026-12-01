@@ -355,7 +355,7 @@ private:
         m_hoverObject = -1;
         m_controlled = -1;
         m_followTarget = -1;
-        m_pendingRoad = false;
+        EndRoadChain();
         m_roadDrawing = false;
         m_dialog = Dialog::None;
         m_exitAfterSave = false;
@@ -728,7 +728,7 @@ private:
 
     void CancelEditorAction()
     {
-        m_pendingRoad = false;
+        EndRoadChain();
         m_roadDrawing = false;
         m_roadPath.clear();
         if (m_movingObject >= 0)
@@ -890,17 +890,43 @@ private:
         return result;
     }
 
-    void AddRoad(std::vector<V2> pts)
+    // Ends click-by-click road placement (Esc, right-click, switching tools or modes).
+    void EndRoadChain()
+    {
+        m_pendingRoad = false;
+        m_chainRoadId.clear();
+    }
+
+    // Appends a segment to the road being placed click by click. Returns false if the road no longer exists.
+    bool ExtendChainRoad(V2 p)
+    {
+        int index = m_scene.roads.FindById(m_chainRoadId);
+        if (index < 0)
+            return false;
+        p = SnapToRoadEnd(p);
+        Road& road = m_scene.roads.Roads()[index];
+        if (Length(p - road.points.back()) < 0.5f)
+            return true; // clicked on the current end again: nothing to add
+        EditSnapshot before = Capture();
+        road.points.push_back(p);
+        m_scene.roads.Changed();
+        PushSnapshot(std::move(before)); // each segment is its own undo step
+        m_pendingPoint = p;
+        return true;
+    }
+
+    // Adds a road and returns its id (empty if it was too short to add).
+    std::string AddRoad(std::vector<V2> pts)
     {
         if (pts.size() < 2)
-            return;
+            return {};
         pts.front() = SnapToRoadEnd(pts.front());
         pts.back() = SnapToRoadEnd(pts.back());
         float len = 0;
         for (size_t i = 1; i < pts.size(); ++i)
             len += Length(pts[i] - pts[i - 1]);
         if (len < 0.5f)
-            return;
+            return {};
         EditSnapshot before = Capture();
         Road r;
         r.id = Paths::NewGuid();
@@ -909,9 +935,11 @@ private:
         r.lanesBackward = static_cast<int>(m_lanesBackward);
         r.speedKph = r.type == RoadType::Walkway ? 5.0f : m_speedKph;
         r.points = std::move(pts);
+        std::string id = r.id;
         m_scene.roads.Roads().push_back(std::move(r));
         m_scene.roads.Changed();
         PushSnapshot(std::move(before));
+        return id;
     }
 
     void DeleteRoadSegmentAt(V2 p)
@@ -945,21 +973,25 @@ private:
         if (m_roadPath.size() >= 2 && len >= 1.0f)
         {
             AddRoad(SimplifyPath(m_roadPath, 0.15f));
-            m_pendingRoad = false;
+            EndRoadChain(); // a dragged path is a road of its own
         }
         else if (!m_roadPath.empty())
         {
-            // A click (no drag): first click sets the start, second click places a straight road.
+            // A click (no drag): the first click sets the start, the second places a straight segment, and every
+            // further click adds another segment to the same road until Esc (or a right-click) ends it.
             V2 p = m_roadPath.front();
             if (!m_pendingRoad)
             {
                 m_pendingRoad = true;
+                m_chainRoadId.clear();
                 m_pendingPoint = SnapToRoadEnd(p);
             }
-            else
+            else if (m_chainRoadId.empty() || !ExtendChainRoad(p))
             {
-                AddRoad({ m_pendingPoint, p });
-                m_pendingRoad = false;
+                m_chainRoadId = AddRoad({ m_pendingPoint, p });
+                int index = m_scene.roads.FindById(m_chainRoadId);
+                if (index >= 0)
+                    m_pendingPoint = m_scene.roads.Roads()[index].points.back();
             }
         }
         m_roadPath.clear();
@@ -969,7 +1001,7 @@ private:
     {
         Input& in = m_app.In();
         if (in.MousePressed(1) && m_pendingRoad)
-            m_pendingRoad = false;
+            EndRoadChain(); // right-click finishes the road, like Esc
         if (m_roadDelete)
         {
             if (in.MousePressed(0) && m_cursorValid)
@@ -1031,7 +1063,7 @@ private:
         if (ui.Button(T("roads.delete"), m_roadDelete, half))
         {
             m_roadDelete = true;
-            m_pendingRoad = false;
+            EndRoadChain();
         }
         ui.Combo(T("roads.type"), m_roadType, { T("roads.oneWay"), T("roads.twoWay"), T("roads.walkway") });
         if (m_roadType != static_cast<int>(RoadType::Walkway))
@@ -1844,6 +1876,7 @@ private:
     int m_roadType = static_cast<int>(RoadType::TwoWay);
     float m_lanesForward = 1, m_lanesBackward = 1, m_speedKph = 50;
     bool m_pendingRoad = false;
+    std::string m_chainRoadId; // road being extended click by click
     V2 m_pendingPoint;
     bool m_roadDrawing = false;
     std::vector<V2> m_roadPath;
