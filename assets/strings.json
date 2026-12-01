@@ -198,7 +198,8 @@
       "settings.spaceMouse": "3D mouse (3Dconnexion) camera control",
       "settings.spaceMouseSpeed": "3D mouse speed",
       "settings.spaceMouseDetected": "3D mouse detected.",
-      "settings.spaceMouseNotDetected": "No 3D mouse input yet – move the cap to test it."
+      "settings.spaceMouseNotDetected": "No 3D mouse input yet – move the cap to test it.",
+      "play.terrainSimplified": "Ground simplified for play: {0} → {1} triangles."
     },
     "ja-JP": {
       "app.title": "How's My Driving",
@@ -372,7 +373,8 @@
       "settings.spaceMouse": "3D マウス (3Dconnexion) でカメラ操作",
       "settings.spaceMouseSpeed": "3D マウスの速度",
       "settings.spaceMouseDetected": "3D マウスを検出しました。",
-      "settings.spaceMouseNotDetected": "3D マウスの入力はまだありません。キャップを動かして確認してください。"
+      "settings.spaceMouseNotDetected": "3D マウスの入力はまだありません。キャップを動かして確認してください。",
+      "play.terrainSimplified": "プレイ用に地形を簡略化しました: {0} → {1} 三角形。"
     },
     "es-ES": {
       "app.title": "How's My Driving",
@@ -546,7 +548,8 @@
       "settings.spaceMouse": "Control de cámara con ratón 3D (3Dconnexion)",
       "settings.spaceMouseSpeed": "Velocidad del ratón 3D",
       "settings.spaceMouseDetected": "Ratón 3D detectado.",
-      "settings.spaceMouseNotDetected": "Aún no hay entrada del ratón 3D: mueve el capuchón para probarlo."
+      "settings.spaceMouseNotDetected": "Aún no hay entrada del ratón 3D: mueve el capuchón para probarlo.",
+      "play.terrainSimplified": "Terreno simplificado para reproducir: {0} → {1} triángulos."
     },
     "fr-FR": {
       "app.title": "How's My Driving",
@@ -720,7 +723,8 @@
       "settings.spaceMouse": "Contrôle de la caméra à la souris 3D (3Dconnexion)",
       "settings.spaceMouseSpeed": "Vitesse de la souris 3D",
       "settings.spaceMouseDetected": "Souris 3D détectée.",
-      "settings.spaceMouseNotDetected": "Aucune entrée de la souris 3D pour l'instant – bougez le capuchon pour la tester."
+      "settings.spaceMouseNotDetected": "Aucune entrée de la souris 3D pour l'instant – bougez le capuchon pour la tester.",
+      "play.terrainSimplified": "Terrain simplifié pour la lecture : {0} → {1} triangles."
     },
     "de-DE": {
       "app.title": "How's My Driving",
@@ -894,7 +898,8 @@
       "settings.spaceMouse": "Kamerasteuerung mit 3D-Maus (3Dconnexion)",
       "settings.spaceMouseSpeed": "Geschwindigkeit der 3D-Maus",
       "settings.spaceMouseDetected": "3D-Maus erkannt.",
-      "settings.spaceMouseNotDetected": "Noch keine Eingabe der 3D-Maus – bewege die Kappe zum Testen."
+      "settings.spaceMouseNotDetected": "Noch keine Eingabe der 3D-Maus – bewege die Kappe zum Testen.",
+      "play.terrainSimplified": "Gelände für die Wiedergabe vereinfacht: {0} → {1} Dreiecke."
     },
     "ru-RU": {
       "app.title": "How's My Driving",
@@ -1068,7 +1073,8 @@
       "settings.spaceMouse": "Управление камерой 3D-мышью (3Dconnexion)",
       "settings.spaceMouseSpeed": "Скорость 3D-мыши",
       "settings.spaceMouseDetected": "3D-мышь обнаружена.",
-      "settings.spaceMouseNotDetected": "Сигнала от 3D-мыши пока нет — сдвиньте колпачок для проверки."
+      "settings.spaceMouseNotDetected": "Сигнала от 3D-мыши пока нет — сдвиньте колпачок для проверки.",
+      "play.terrainSimplified": "Рельеф упрощён для воспроизведения: {0} → {1} треугольников."
     }
   }
 }

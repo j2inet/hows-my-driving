@@ -273,6 +273,7 @@ public:
     {
         RenderOptions opt;
         opt.showGrid = m_state == SimState::Editing;
+        opt.simplifiedTerrain = m_state != SimState::Editing;
         opt.showVertexSpheres = m_state == SimState::Editing && m_mode == EditMode::Ground;
         opt.selection = &m_selection;
         opt.time = m_app.Time();
@@ -1288,6 +1289,11 @@ private:
             CancelEditorAction();
             m_initialObjects = m_scene.objects;
             m_app.Sim().Begin(m_scene);
+            // The terrain can't change while playing, so merge coplanar ground cells into single polygons.
+            TerrainSimplifyStats stats = m_app.Renderer().PrepareSimplifiedTerrain(m_app.Gfx(), m_scene);
+            if (stats.fullTriangles > 0)
+                ShowToast(Loc().Format("play.terrainSimplified",
+                    { std::to_wstring(stats.fullTriangles), std::to_wstring(stats.mergedTriangles) }));
         }
         m_state = SimState::Playing;
         m_recordAccumulator = 0;

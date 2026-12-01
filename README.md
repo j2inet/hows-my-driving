@@ -88,6 +88,13 @@ appears only while that mode is active.
   °/m, lateral grip N), Sinkable and facing direction.
 * **Lighting** – global ambient light and a positional light; all shaders use both.
 
+**Terrain simplification** – when Play (or Record) starts, the terrain is converted to a play-mode
+mesh: planar grid cells that share a plane are merged into rectangles, each drawn as one polygon
+whose border keeps every grid point (so it stays crack-free against its neighbours), and all edited
+chunks are packed into a single draw call. A flat raised or lowered 64×64 chunk drops from 8,192
+triangles to 256; curved ground is left at full detail. The editing mesh is used again after Reset,
+and the merged mesh is reused until the terrain is edited.
+
 **Playback panel** – Play, Stop (pause), Record (plays and captures frames to video) and Reset
 (restores every object to its starting state and re-enables editing). The grid and vertex spheres are
 hidden while playing.

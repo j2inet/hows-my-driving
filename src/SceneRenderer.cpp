@@ -282,15 +282,208 @@ void SceneRenderer::DrawDynamic(Graphics& gfx, const std::vector<StaticVertex>& 
     ctx->Draw(needed, 0);
 }
 
-void SceneRenderer::DrawTerrain(Graphics& gfx, Scenario& scene, const Camera& camera)
+// -------------------------------------------------------------------------------------------------
+// Terrain simplification (play mode)
+//
+// A grid cell is planar when its four corners lie in one plane. Planar cells that share the same plane are merged
+// greedily into rectangles, and each rectangle becomes a single polygon. The polygon keeps every grid point along
+// its border, so it shares exactly the same edge vertices as its neighbours (merged or not): no T-junctions, so no
+// cracks. The polygon is triangulated as a fan around a vertex at the rectangle's centre (on the plane), so every
+// border segment is a triangle edge and nothing is degenerate. Rectangles smaller than kMinMergeCells stay as ordinary
+// smooth-shaded cells so curved ground does not become faceted.
+// -------------------------------------------------------------------------------------------------
+void SceneRenderer::SimplifyChunk(const Terrain& t, const Terrain::Chunk& chunk, std::vector<TerrainVertex>& verts,
+    std::vector<uint32_t>& indices)
+{
+    constexpr int n = Terrain::kChunkSize;
+    constexpr int stride = n + 1;
+    constexpr float kEps = 1e-4f; // 0.1 mm
+    constexpr int kMinMergeCells = 4;
+    const float s = Terrain::kSpacing;
+    const int ox = chunk.cx * n, oy = chunk.cy * n;
+
+    // Heights of the (n+1)^2 grid points this chunk draws (the last row/column belongs to the next chunk).
+    std::vector<float> h(stride * stride);
+    bool allDefault = true;
+    for (int y = 0; y <= n; ++y)
+        for (int x = 0; x <= n; ++x)
+        {
+            float v = t.Get(ox + x, oy + y);
+            h[y * stride + x] = v;
+            allDefault &= v == Terrain::kDefaultHeight;
+        }
+    if (allDefault)
+        return; // identical to the default ground plane, which is drawn anyway
+    auto H = [&](int x, int y) { return h[y * stride + x]; };
+
+    // Plane of each planar cell: gradient per grid step (gx, gy).
+    std::vector<uint8_t> planar(n * n), done(n * n, 0);
+    std::vector<float> gx(n * n), gy(n * n);
+    for (int y = 0; y < n; ++y)
+        for (int x = 0; x < n; ++x)
+        {
+            float h00 = H(x, y), h10 = H(x + 1, y), h01 = H(x, y + 1), h11 = H(x + 1, y + 1);
+            planar[y * n + x] = std::fabs((h00 + h11) - (h10 + h01)) < kEps;
+            gx[y * n + x] = h10 - h00;
+            gy[y * n + x] = h01 - h00;
+        }
+    auto samePlane = [&](int x, int y, int bx, int by) {
+        int c = y * n + x, b = by * n + bx;
+        if (!planar[c] || done[c])
+            return false;
+        if (std::fabs(gx[c] - gx[b]) > kEps || std::fabs(gy[c] - gy[b]) > kEps)
+            return false;
+        float predicted = H(bx, by) + gx[b] * (x - bx) + gy[b] * (y - by);
+        return std::fabs(H(x, y) - predicted) < kEps;
+    };
+
+    // Shared smooth-shaded vertices for ordinary cells (created on demand).
+    std::vector<int32_t> smoothIndex(stride * stride, -1);
+    auto smoothVertex = [&](int x, int y) -> uint32_t {
+        int32_t& slot = smoothIndex[y * stride + x];
+        if (slot < 0)
+        {
+            int ix = ox + x, iy = oy + y;
+            V3 nrm = Normalize(V3(t.Get(ix - 1, iy) - t.Get(ix + 1, iy), t.Get(ix, iy - 1) - t.Get(ix, iy + 1), 2 * s));
+            slot = static_cast<int32_t>(verts.size());
+            verts.push_back({ { ix * s, iy * s, H(x, y) }, { nrm.x, nrm.y, nrm.z } });
+        }
+        return static_cast<uint32_t>(slot);
+    };
+    auto emitCell = [&](int x, int y) {
+        uint32_t i00 = smoothVertex(x, y), i10 = smoothVertex(x + 1, y);
+        uint32_t i01 = smoothVertex(x, y + 1), i11 = smoothVertex(x + 1, y + 1);
+        indices.insert(indices.end(), { i00, i10, i11, i00, i11, i01 }); // same diagonal as Terrain::HeightAt
+    };
+
+    std::vector<std::pair<int, int>> ring;
+    for (int y = 0; y < n; ++y)
+        for (int x = 0; x < n; ++x)
+        {
+            const int c = y * n + x;
+            if (done[c])
+                continue;
+            if (!planar[c])
+            {
+                done[c] = 1;
+                emitCell(x, y);
+                continue;
+            }
+            // Grow a rectangle of cells on this cell's plane: first along the row, then whole rows upward.
+            int w = 1;
+            while (x + w < n && samePlane(x + w, y, x, y))
+                ++w;
+            int hgt = 1;
+            for (;;)
+            {
+                if (y + hgt >= n)
+                    break;
+                bool rowOk = true;
+                for (int i = 0; i < w && rowOk; ++i)
+                    rowOk = samePlane(x + i, y + hgt, x, y);
+                if (!rowOk)
+                    break;
+                ++hgt;
+            }
+            for (int j = 0; j < hgt; ++j)
+                for (int i = 0; i < w; ++i)
+                    done[(y + j) * n + x + i] = 1;
+            if (w * hgt < kMinMergeCells)
+            {
+                for (int j = 0; j < hgt; ++j)
+                    for (int i = 0; i < w; ++i)
+                        emitCell(x + i, y + j);
+                continue;
+            }
+
+            // One polygon for the whole rectangle: its border in counter-clockwise order, every grid point included.
+            ring.clear();
+            for (int i = 0; i < w; ++i) ring.emplace_back(x + i, y);              // bottom edge
+            for (int j = 0; j < hgt; ++j) ring.emplace_back(x + w, y + j);        // right edge
+            for (int i = w; i > 0; --i) ring.emplace_back(x + i, y + hgt);        // top edge
+            for (int j = hgt; j > 0; --j) ring.emplace_back(x, y + j);            // left edge
+            V3 nrm = Normalize(V3(-gx[c], -gy[c], s));
+            const uint32_t base = static_cast<uint32_t>(verts.size());
+            for (auto [px, py] : ring)
+                verts.push_back({ { (ox + px) * s, (oy + py) * s, H(px, py) }, { nrm.x, nrm.y, nrm.z } });
+            // Fan around the centre of the rectangle. (A fan from a corner would merge the collinear border
+            // points next to that corner into one long edge and reintroduce T-junctions on two sides.)
+            const uint32_t centre = static_cast<uint32_t>(verts.size());
+            float cz = H(x, y) + gx[c] * (w * 0.5f) + gy[c] * (hgt * 0.5f);
+            verts.push_back({ { (ox + x + w * 0.5f) * s, (oy + y + hgt * 0.5f) * s, cz }, { nrm.x, nrm.y, nrm.z } });
+            const uint32_t count = static_cast<uint32_t>(ring.size());
+            for (uint32_t k = 0; k < count; ++k)
+                indices.insert(indices.end(), { centre, base + k, base + (k + 1) % count });
+        }
+}
+
+TerrainSimplifyStats SceneRenderer::PrepareSimplifiedTerrain(Graphics& gfx, const Scenario& scene)
+{
+    const Terrain& terrain = scene.terrain;
+    if (m_simpleTerrain == &terrain && m_simpleRevision == terrain.Revision())
+        return m_simpleStats; // terrain unchanged since the last play session
+    std::vector<TerrainVertex> verts;
+    std::vector<uint32_t> indices;
+    TerrainSimplifyStats stats;
+    for (const auto& [key, chunk] : terrain.Chunks())
+    {
+        SimplifyChunk(terrain, chunk, verts, indices);
+        ++stats.chunks;
+    }
+    stats.fullTriangles = stats.chunks * Terrain::kChunkSize * Terrain::kChunkSize * 2;
+    stats.mergedTriangles = indices.size() / 3;
+
+    m_simpleVB.Reset();
+    m_simpleIB.Reset();
+    m_simpleIndexCount = 0;
+    if (!indices.empty())
+    {
+        D3D11_BUFFER_DESC d{};
+        d.ByteWidth = static_cast<UINT>(verts.size() * sizeof(TerrainVertex));
+        d.Usage = D3D11_USAGE_IMMUTABLE;
+        d.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+        D3D11_SUBRESOURCE_DATA init{ verts.data() };
+        HRESULT hr = gfx.Device()->CreateBuffer(&d, &init, &m_simpleVB);
+        d.ByteWidth = static_cast<UINT>(indices.size() * sizeof(uint32_t));
+        d.BindFlags = D3D11_BIND_INDEX_BUFFER;
+        init.pSysMem = indices.data();
+        if (SUCCEEDED(hr) && SUCCEEDED(gfx.Device()->CreateBuffer(&d, &init, &m_simpleIB)))
+            m_simpleIndexCount = static_cast<UINT>(indices.size());
+    }
+    m_simpleTerrain = &terrain;
+    m_simpleRevision = terrain.Revision();
+    m_simpleStats = stats;
+    return stats;
+}
+
+void SceneRenderer::DrawTerrain(Graphics& gfx, Scenario& scene, const Camera& camera, bool simplified)
 {
     auto* ctx = gfx.Context();
     const auto& chunks = scene.terrain.Chunks();
     const float range = std::min(camera.farZ, std::max(300.0f, (camera.position.z - Terrain::kMinHeight) * 25.0f));
     const float chunkWorld = Terrain::kChunkSize * Terrain::kSpacing;
 
+    if (simplified)
+    {
+        // Play mode: the merged mesh for all edited chunks in a single draw call.
+        PrepareSimplifiedTerrain(gfx, scene);
+        ctx->IASetInputLayout(m_terrainIL.Get());
+        ctx->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+        ctx->VSSetShader(m_terrainVS.Get(), nullptr, 0);
+        ctx->OMSetDepthStencilState(m_dsStencilWrite.Get(), 1);
+        SetObject(gfx, XMMatrixIdentity(), Color(1, 1, 1), 1.0f, false, false);
+        if (m_simpleIndexCount)
+        {
+            UINT stride = sizeof(TerrainVertex), offset = 0;
+            ID3D11Buffer* vb = m_simpleVB.Get();
+            ctx->IASetVertexBuffers(0, 1, &vb, &stride, &offset);
+            ctx->IASetIndexBuffer(m_simpleIB.Get(), DXGI_FORMAT_R32_UINT, 0);
+            ctx->DrawIndexed(m_simpleIndexCount, 0, 0);
+        }
+    }
+
     for (auto& [k, mesh] : m_chunkMeshes)
-        mesh.used = false;
+        mesh.used = simplified; // keep the editing meshes cached while playing
 
     ctx->IASetInputLayout(m_terrainIL.Get());
     ctx->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -303,6 +496,8 @@ void SceneRenderer::DrawTerrain(Graphics& gfx, Scenario& scene, const Camera& ca
     std::vector<TerrainVertex> verts;
     for (const auto& [key, chunk] : chunks)
     {
+        if (simplified)
+            break; // the merged mesh was drawn above
         auto& mesh = m_chunkMeshes[key];
         mesh.used = true;
         float cxw = (chunk.cx * n + n * 0.5f) * Terrain::kSpacing;
@@ -722,7 +917,7 @@ void SceneRenderer::Render(Graphics& gfx, Scenario& scene, ModelLibrary& library
     ctx->OMSetBlendState(m_bsOpaque.Get(), nullptr, 0xffffffff);
     ctx->OMSetDepthStencilState(m_dsDefault.Get(), 0);
 
-    DrawTerrain(gfx, scene, camera);
+    DrawTerrain(gfx, scene, camera, options.simplifiedTerrain);
 
     // Roads and paths (decal depth bias keeps them above the terrain).
     BuildRoadMesh(gfx, scene);

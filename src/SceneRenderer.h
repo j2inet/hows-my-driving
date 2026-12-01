@@ -23,6 +23,7 @@ struct LineSegment
 struct RenderOptions
 {
     bool showGrid = true;
+    bool simplifiedTerrain = false;        // draw the merged (coplanar-simplified) terrain mesh (play mode)
     bool showVertexSpheres = false;
     const std::unordered_set<Terrain::VertexKey>* selection = nullptr;
     std::vector<int> highlightedObjects;   // drawn with collider outlines
@@ -36,9 +37,18 @@ struct RenderOptions
     bool vertexSpheresTooMany = false;     // output: true when zoomed out too far to show every vertex
 };
 
+struct TerrainSimplifyStats
+{
+    size_t chunks = 0;
+    size_t fullTriangles = 0;   // triangles in the editing mesh
+    size_t mergedTriangles = 0; // triangles after merging coplanar cells
+};
+
 class SceneRenderer
 {
 public:
+    // Builds (or reuses) the play-mode terrain mesh in which coplanar grid cells are merged into single polygons.
+    TerrainSimplifyStats PrepareSimplifiedTerrain(Graphics& gfx, const Scenario& scene);
     bool Initialize(Graphics& gfx);
     void Render(Graphics& gfx, Scenario& scene, ModelLibrary& library, const Camera& camera, RenderOptions& options);
     // Renders a single model (used by the title screen backdrop).
@@ -79,7 +89,9 @@ private:
     void SetFrame(Graphics& gfx, const Camera& camera, const Lighting& lighting, bool grid, float time);
     void SetObject(Graphics& gfx, DirectX::FXMMATRIX world, DirectX::XMFLOAT4 color, float mode, bool textured,
         bool skinned);
-    void DrawTerrain(Graphics& gfx, Scenario& scene, const Camera& camera);
+    void DrawTerrain(Graphics& gfx, Scenario& scene, const Camera& camera, bool simplified);
+    static void SimplifyChunk(const Terrain& terrain, const Terrain::Chunk& chunk, std::vector<TerrainVertex>& verts,
+        std::vector<uint32_t>& indices);
     void BuildRoadMesh(Graphics& gfx, Scenario& scene);
     void DrawObjects(Graphics& gfx, Scenario& scene, ModelLibrary& library, const Camera& camera);
     void DrawModel(Graphics& gfx, ModelLibrary& library, ModelDef& def, DirectX::FXMMATRIX objectWorld,
@@ -101,6 +113,13 @@ private:
     ComPtr<ID3D11Buffer> m_chunkIB;
     UINT m_chunkIndexCount = 0;
     std::unordered_map<int64_t, ChunkMesh> m_chunkMeshes;
+
+    // Play-mode terrain: every edited chunk simplified and packed into one buffer (one draw call).
+    ComPtr<ID3D11Buffer> m_simpleVB, m_simpleIB;
+    UINT m_simpleIndexCount = 0;
+    uint64_t m_simpleRevision = 0;
+    const Terrain* m_simpleTerrain = nullptr;
+    TerrainSimplifyStats m_simpleStats;
 
     ComPtr<ID3D11Buffer> m_roadVB;
     UINT m_roadVertexCount = 0;
