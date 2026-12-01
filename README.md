@@ -135,6 +135,11 @@ drive force (physics-interactive objects) or a target speed (others) and a headi
 * **fly** – holds 40 m above the ground and curves 2° per metre travelled.
 * **stationary**, **drift** – no propulsion (drift keeps its momentum and floats on water).
 
+Physics-interactive objects on the ground also carry vertical momentum: driving up a slope gives them
+upward speed, and if the ground falls away faster than gravity can pull them down (a crest, the top
+of a ramp) they leave the ground and fly ballistically, accelerating back down at 9.81 m/s² with no
+steering or traction until they land (hard landings play the collision sound).
+
 Objects with Physics Interactive enabled have momentum: drive force, rolling resistance and drag,
 lateral grip that limits sideways sliding, a turn rate in degrees per metre travelled (0 = turns
 instantly), and box colliders that push objects apart and play the collision sound. Moving objects

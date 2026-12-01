@@ -77,6 +77,9 @@ private:
     void Integrate(SceneObject& o, MotionContext& ctx, Scenario& scene, float dt, bool userControlled,
         const ControlInput& input);
     void ResolveCollisions(Scenario& scene);
+    // Vertical momentum for physics-interactive objects on the ground: follows the ground, launches off crests,
+    // falls at 9.81 m/s^2 while airborne. Returns the new elevation.
+    float IntegrateVertical(SceneObject& o, const Scenario& scene, V2 pos, float ground, float dt);
 
     std::map<std::string, MotionFunction> m_functions;
     std::mt19937 m_rng{ 12345 };

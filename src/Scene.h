@@ -53,6 +53,8 @@ struct SceneObject
     int sirenHandle = 0;
     float pitch = 0;          // radians, nose up positive (ground tilt)
     float roll = 0;           // radians, left side up positive (ground tilt)
+    float verticalSpeed = 0;  // m/s, positive up (physics-interactive objects on the ground)
+    bool airborne = false;    // launched off the ground by vertical momentum; falls at 9.81 m/s^2
 
     void ResetRuntime();
     json ToJson() const;

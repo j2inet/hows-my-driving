@@ -423,7 +423,16 @@ void Simulation::Integrate(SceneObject& o, MotionContext& ctx, Scenario& scene, 
         }
         float vl = Dot(o.velocity, fwd);
         float vlat = Dot(o.velocity, left);
-        if (brakeOnly && force < 0)
+        // In the air there is no traction: no drive force, rolling resistance or lateral grip, only drag.
+        const bool inAir = o.airborne && ctx.altitude == AltitudeMode::Surface;
+        if (inAir)
+        {
+            float dragA = 0.35f / m * dt;
+            vl = MoveToward(vl, 0, dragA * vl * vl);
+            vlat = MoveToward(vlat, 0, dragA * vlat * vlat);
+            o.velocity = fwd * vl + left * vlat;
+        }
+        else if (brakeOnly && force < 0)
             vl = MoveToward(vl, 0, -force / m * dt);
         else
             vl += force / m * dt;
@@ -435,7 +444,8 @@ void Simulation::Integrate(SceneObject& o, MotionContext& ctx, Scenario& scene, 
             friction = 0.0f;
         float dragK = inWater ? 60.0f : 0.35f;
         float resist = friction * m * kGravity + dragK * vl * vl;
-        vl = MoveToward(vl, 0, resist / m * dt);
+        if (!inAir)
+            vl = MoveToward(vl, 0, resist / m * dt);
 
         // Lateral grip removes sideways sliding up to the grip force.
         float grip = s.lateralGrip;
@@ -443,8 +453,11 @@ void Simulation::Integrate(SceneObject& o, MotionContext& ctx, Scenario& scene, 
             grip = std::max(grip, 0.6f * m * kGravity);
         if (inWater && s.behavior == "drift")
             grip = std::max(grip, 0.0f);
-        vlat = MoveToward(vlat, 0, grip / m * dt);
-        o.velocity = fwd * vl + left * vlat;
+        if (!inAir)
+        {
+            vlat = MoveToward(vlat, 0, grip / m * dt);
+            o.velocity = fwd * vl + left * vlat;
+        }
     }
     else if (moving)
     {
@@ -466,9 +479,14 @@ void Simulation::Integrate(SceneObject& o, MotionContext& ctx, Scenario& scene, 
     V2 pos = o.position.xy() + step;
     float travelled = Dot(step, fwd);
 
-    // Heading.
+    // Heading (wheels/feet can't steer while airborne).
     float turnRate = s.physicsInteractive ? s.maxTurnRate * kDegToRad : 0.0f; // radians per meter
-    if (user)
+    const bool steerable = !(o.airborne && ctx.altitude == AltitudeMode::Surface);
+    if (!steerable)
+    {
+        // Keep the current heading until the object lands.
+    }
+    else if (user)
     {
         float steer = -input.steer; // stick right = clockwise
         if (turnRate > 0)
@@ -513,13 +531,65 @@ void Simulation::Integrate(SceneObject& o, MotionContext& ctx, Scenario& scene, 
         break;
     }
     default:
+        if (s.physicsInteractive)
+            z = IntegrateVertical(o, scene, pos, ground, dt);
+        else
+        {
+            o.verticalSpeed = 0;
+            o.airborne = false;
+        }
         break;
+    }
+    if (ctx.altitude != AltitudeMode::Surface)
+    {
+        o.verticalSpeed = 0;
+        o.airborne = false;
     }
     o.position = V3(pos, z);
 
     // Only objects resting on the ground follow its slope: not aircraft in the air, not boats afloat
     // (a boat that runs aground switches to surface mode and tilts).
-    UpdateTilt(o, scene, ctx.altitude == AltitudeMode::Surface, dt);
+    // While airborne the object keeps the attitude it left the ground with.
+    if (!o.airborne)
+        UpdateTilt(o, scene, ctx.altitude == AltitudeMode::Surface, dt);
+}
+
+float Simulation::IntegrateVertical(SceneObject& o, const Scenario& scene, V2 pos, float ground, float dt)
+{
+    const float prevZ = o.position.z;
+    // Vertical speed the ground imposes while driving over it: terrain gradient along the velocity.
+    // (Computed from the terrain slope, not from height differences, so the 3 cm step onto a road surface
+    // doesn't register as a jump.)
+    V3 n = scene.terrain.NormalAt(pos.x, pos.y);
+    float groundVz = n.z > 0.05f ? -(n.x * o.velocity.x + n.y * o.velocity.y) / n.z : 0.0f;
+
+    if (o.airborne)
+    {
+        // Ballistic flight: gravity pulls the object back down at 9.81 m/s^2.
+        o.verticalSpeed -= kGravity * dt;
+        float z = prevZ + o.verticalSpeed * dt;
+        if (z > ground)
+            return z;
+        // Landed.
+        if (o.verticalSpeed < -3.0f)
+            m_collisions.push_back({ V3(pos, ground), -o.verticalSpeed * 0.5f });
+        o.airborne = false;
+        o.verticalSpeed = groundVz;
+        return ground;
+    }
+
+    // On the ground: where would momentum alone carry the object this step? If the ground falls away faster
+    // than gravity can pull the object down (a crest or the end of a ramp), it leaves the ground.
+    const float kLaunchClearance = 0.03f; // ignore tiny bumps (suspension travel)
+    float zBallistic = prevZ + o.verticalSpeed * dt - 0.5f * kGravity * dt * dt;
+    if (o.verticalSpeed > 0.5f && zBallistic > ground + kLaunchClearance)
+    {
+        o.airborne = true;
+        o.verticalSpeed -= kGravity * dt;
+        return zBallistic;
+    }
+    o.verticalSpeed = groundVz;
+    return ground;
 }
 
 void Simulation::UpdateTilt(SceneObject& o, const Scenario& scene, bool grounded, float dt)

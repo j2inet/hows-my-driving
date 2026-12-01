@@ -45,6 +45,8 @@ void SceneObject::ResetRuntime()
     sirenHandle = 0;
     pitch = 0;
     roll = 0;
+    verticalSpeed = 0;
+    airborne = false;
 }
 
 json SceneObject::ToJson() const
