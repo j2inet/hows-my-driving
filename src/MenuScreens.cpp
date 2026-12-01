@@ -360,7 +360,7 @@ private:
 };
 
 // =================================================================================================
-// Credits screen – a horizontally scrolling strip of credit columns sourced from assets\credits.json.
+// Credits screen – credits sourced from assets\credits.json scroll vertically from the bottom of the screen to the top.
 // =================================================================================================
 class CreditsScreen : public IScreen
 {
@@ -408,10 +408,11 @@ public:
         Input& in = m_app.In();
         if (in.KeyPressed(VK_ESCAPE) || in.PadPressed(XINPUT_GAMEPAD_B))
             m_app.GoTo(ScreenId::Title);
-        float speed = 70.0f;
-        if (in.KeyDown(VK_RIGHT) || in.PadDown(XINPUT_GAMEPAD_DPAD_RIGHT))
+        // Credits rise at a steady pace; Down/Up (or the D-pad) fast-forwards / rewinds.
+        float speed = 60.0f;
+        if (in.KeyDown(VK_DOWN) || in.PadDown(XINPUT_GAMEPAD_DPAD_DOWN))
             speed = 400;
-        if (in.KeyDown(VK_LEFT) || in.PadDown(XINPUT_GAMEPAD_DPAD_LEFT))
+        if (in.KeyDown(VK_UP) || in.PadDown(XINPUT_GAMEPAD_DPAD_UP))
             speed = -400;
         m_offset += speed * dt;
     }
@@ -421,74 +422,77 @@ public:
         Ui& ui = m_app.UI();
         const float W = ui.Width(), H = ui.Height();
         ui.FillGradient(UiRect{ 0, 0, W, H }, D2D1::ColorF(0.03f, 0.04f, 0.09f, 1), D2D1::ColorF(0.0f, 0.0f, 0.0f, 1));
-        ui.Text(T("credits.title"), UiRect{ 0, 30, W, 50 }, 36, UiColors::Text, TextAlign::Center, true);
 
-        const float colW = 380, gap = 80;
-        float total = 0;
-        std::vector<float> widths;
-        for (const auto& c : m_columns)
-        {
-            float w = c.isAcknowledgements ? std::max(colW, 460.0f) : colW;
-            widths.push_back(w);
-            total += w + gap;
-        }
-        if (total <= 0)
+        if (m_columns.empty())
         {
             ui.Text(T("credits.none"), UiRect{ 0, H / 2 - 20, W, 40 }, 20, UiColors::TextDim, TextAlign::Center);
         }
         else
         {
-            // Loop: the strip enters from the right edge and leaves on the left.
-            float cycle = total + W;
+            // Loop: the credits enter at the bottom edge, rise, and leave at the top before starting again.
+            float total = Layout(ui, W, 0, false);
+            float cycle = total + H;
             float off = std::fmod(m_offset, cycle);
             if (off < 0)
                 off += cycle;
-            float x = W - off;
-            const float top = 120;
-            for (size_t i = 0; i < m_columns.size(); ++i)
-            {
-                const auto& c = m_columns[i];
-                float w = widths[i];
-                if (x + w > 0 && x < W)
-                {
-                    float y = top;
-                    ui.Text(c.heading, UiRect{ x, y, w, 44 }, 30, D2D1::ColorF(0.98f, 0.8f, 0.2f, 1), TextAlign::Left, true);
-                    y += 56;
-                    if (!c.isAcknowledgements)
-                    {
-                        for (const auto& r : c.roles)
-                        {
-                            ui.Text(r.title, UiRect{ x, y, w, 30 }, 20, UiColors::AccentHover, TextAlign::Left, true);
-                            y += 32;
-                            for (const auto& n : r.names)
-                            {
-                                ui.Text(n, UiRect{ x + 12, y, w - 12, 26 }, 18, UiColors::Text);
-                                y += 26;
-                            }
-                            y += 18;
-                        }
-                    }
-                    else
-                    {
-                        for (const auto& a : c.acks)
-                        {
-                            std::wstring quote = L"“" + a.first + L"”";
-                            float h = ui.Measure(quote, 18, false, w).height;
-                            ui.Text(quote, UiRect{ x, y, w, h + 4 }, 18, UiColors::Text, TextAlign::Left, false, true);
-                            y += h + 6;
-                            ui.Text(L"— " + a.second, UiRect{ x + 20, y, w - 20, 24 }, 16, UiColors::TextDim);
-                            y += 40;
-                        }
-                    }
-                }
-                x += w + gap;
-            }
+            Layout(ui, W, H - off, true);
+
+            // Soft fade at the top and bottom edges.
+            const float fade = std::min(140.0f, H * 0.15f);
+            ui.FillGradient(UiRect{ 0, 0, W, fade }, D2D1::ColorF(0.03f, 0.04f, 0.09f, 1), D2D1::ColorF(0.03f, 0.04f, 0.09f, 0));
+            ui.FillGradient(UiRect{ 0, H - fade, W, fade }, D2D1::ColorF(0, 0, 0, 0), D2D1::ColorF(0, 0, 0, 1));
         }
         if (ui.ButtonAt("back", T("common.back"), UiRect{ W / 2 - 100, H - 70, 200, 44 }, false, 16))
             m_app.GoTo(ScreenId::Title);
     }
 
 private:
+    // Lays out (and optionally draws) the credits as one centred column starting at y. Returns the total height.
+    float Layout(Ui& ui, float W, float top, bool draw)
+    {
+        const float H = ui.Height();
+        const float colW = std::min(W - 80.0f, 720.0f);
+        const float x = (W - colW) / 2;
+        float y = top;
+        auto line = [&](const std::wstring& text, float size, D2D1_COLOR_F color, bool bold, float height) {
+            if (draw && y + height > -50 && y < H + 50)
+                ui.Text(text, UiRect{ x, y, colW, height }, size, color, TextAlign::Center, bold);
+            y += height;
+        };
+        line(T("credits.title"), 40, UiColors::Text, true, 64);
+        y += 40;
+        for (const auto& c : m_columns)
+        {
+            line(c.heading, 30, D2D1::ColorF(0.98f, 0.8f, 0.2f, 1), true, 48);
+            y += 10;
+            if (!c.isAcknowledgements)
+            {
+                for (const auto& r : c.roles)
+                {
+                    line(r.title, 20, UiColors::AccentHover, true, 32);
+                    for (const auto& n : r.names)
+                        line(n, 18, UiColors::Text, false, 28);
+                    y += 22;
+                }
+            }
+            else
+            {
+                for (const auto& a : c.acks)
+                {
+                    std::wstring quote = L"\u201C" + a.first + L"\u201D";
+                    float h = ui.Measure(quote, 18, false, colW).height;
+                    if (draw && y + h > -50 && y < H + 50)
+                        ui.Text(quote, UiRect{ x, y, colW, h + 4 }, 18, UiColors::Text, TextAlign::Center, false, true);
+                    y += h + 8;
+                    line(L"\u2014 " + a.second, 16, UiColors::TextDim, false, 26);
+                    y += 26;
+                }
+            }
+            y += 60;
+        }
+        return y - top;
+    }
+
     struct Role
     {
         std::wstring title;
