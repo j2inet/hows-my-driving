@@ -64,6 +64,9 @@ public:
     // Advances by dt seconds. 'controlled' is the index of the user-controlled object (-1 for none).
     void Step(Scenario& scene, float dt, int controlled, const ControlInput& input);
 
+    // Tilts an object to the slope of the ground under its footprint (only models with tiltWithGround).
+    // When 'grounded' is false (flying, floating) the object eases back to level. dt <= 0 snaps immediately.
+    static void UpdateTilt(SceneObject& o, const Scenario& scene, bool grounded, float dt);
     // Picks animations ("moving"/"stationary") and advances animation clocks.
     static void UpdateAnimations(Scenario& scene, class Graphics& gfx, class ModelLibrary& lib, float dt, bool simulating);
 

@@ -351,6 +351,11 @@ void Simulation::Begin(Scenario& scene)
     {
         o.ResetRuntime();
         o.position.z = scene.SurfaceHeight(o.position.xy());
+        bool floats = o.position.z < 0 && (o.settings.behavior == "swim" || o.settings.behavior == "drift") &&
+                      !o.settings.sinkable;
+        if (floats)
+            o.position.z = 0;
+        UpdateTilt(o, scene, !floats, 0.0f); // start already settled on the slope
     }
 }
 
@@ -511,6 +516,38 @@ void Simulation::Integrate(SceneObject& o, MotionContext& ctx, Scenario& scene, 
         break;
     }
     o.position = V3(pos, z);
+
+    // Only objects resting on the ground follow its slope: not aircraft in the air, not boats afloat
+    // (a boat that runs aground switches to surface mode and tilts).
+    UpdateTilt(o, scene, ctx.altitude == AltitudeMode::Surface, dt);
+}
+
+void Simulation::UpdateTilt(SceneObject& o, const Scenario& scene, bool grounded, float dt)
+{
+    float targetPitch = 0, targetRoll = 0;
+    if (grounded && o.def && o.def->tiltWithGround)
+    {
+        // Sample the ground at the front/back and left/right edges of the footprint.
+        const float halfL = std::max(0.25f, o.def->length * 0.5f);
+        const float halfW = std::max(0.25f, o.def->width * 0.5f);
+        const V2 p = o.position.xy();
+        const V2 f = FromAngle(o.heading), l = Perp(f);
+        const Terrain& t = scene.terrain;
+        float front = t.HeightAt(p + f * halfL), back = t.HeightAt(p - f * halfL);
+        float left = t.HeightAt(p + l * halfW), right = t.HeightAt(p - l * halfW);
+        targetPitch = std::atan2(front - back, 2 * halfL);
+        targetRoll = std::atan2(left - right, 2 * halfW);
+    }
+    if (dt <= 0)
+    {
+        o.pitch = targetPitch;
+        o.roll = targetRoll;
+        return;
+    }
+    // Smooth the change so vehicles settle over bumps instead of snapping.
+    float k = 1.0f - std::exp(-dt * 10.0f);
+    o.pitch += (targetPitch - o.pitch) * k;
+    o.roll += (targetRoll - o.roll) * k;
 }
 
 namespace

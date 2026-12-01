@@ -174,6 +174,9 @@ Behaviour mode selector automatically.
 * `name` is a key in `strings.json` or a literal name.
 * Colliders are rectangular solids in object space (metres, Z-up: +X forward, +Y left, +Z up).
 * `autoAnimation` plays all the time (e.g. trees swaying, a rotating sign).
+* `tiltWithGround` (default `true` for the `vehicles` category, `false` otherwise) makes the model pitch
+  and roll with the slope of the ground under its footprint while it is on the ground. Aircraft in the
+  air and boats floating on water stay level; a boat that runs aground tilts.
 
 ### Scenario (`*.scenario`)
 

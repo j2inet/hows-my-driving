@@ -43,6 +43,8 @@ void SceneObject::ResetRuntime()
     animationTime = 0;
     controlled = false;
     sirenHandle = 0;
+    pitch = 0;
+    roll = 0;
 }
 
 json SceneObject::ToJson() const

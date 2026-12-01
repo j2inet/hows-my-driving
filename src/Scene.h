@@ -51,6 +51,8 @@ struct SceneObject
     float animationTime = 0;
     bool controlled = false;
     int sirenHandle = 0;
+    float pitch = 0;          // radians, nose up positive (ground tilt)
+    float roll = 0;           // radians, left side up positive (ground tilt)
 
     void ResetRuntime();
     json ToJson() const;

@@ -147,6 +147,7 @@ struct ModelDef
     std::string movingAnimation;
     std::string stationaryAnimation;
     std::string autoAnimation; // always plays, even when the simulation is paused
+    bool tiltWithGround = false; // pitch/roll to follow the slope under the object (default: vehicles)
     std::map<std::string, std::string> sounds; // "horn" / "siren" -> effect name
 
     // Lazily loaded visual and runtime data.

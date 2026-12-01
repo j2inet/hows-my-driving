@@ -549,9 +549,12 @@ void SceneRenderer::DrawModel(Graphics& gfx, ModelLibrary& library, ModelDef& de
     ctx->OMSetBlendState(m_bsOpaque.Get(), nullptr, 0xffffffff);
 }
 
-static XMMATRIX ObjectWorld(V3 position, float headingRadians)
+// Object space is Z-up with +X forward and +Y left. Pitch raises the nose (rotation about -Y), roll raises the
+// left side (rotation about +X); both are applied before the heading.
+static XMMATRIX ObjectWorld(V3 position, float headingRadians, float pitch = 0, float roll = 0)
 {
-    return XMMatrixRotationZ(headingRadians) * XMMatrixTranslation(position.x, position.y, position.z);
+    return XMMatrixRotationY(-pitch) * XMMatrixRotationX(roll) * XMMatrixRotationZ(headingRadians) *
+           XMMatrixTranslation(position.x, position.y, position.z);
 }
 
 void SceneRenderer::DrawObjects(Graphics& gfx, Scenario& scene, ModelLibrary& library, const Camera& camera)
@@ -563,7 +566,7 @@ void SceneRenderer::DrawObjects(Graphics& gfx, Scenario& scene, ModelLibrary& li
         V3 d = o.position - camera.position;
         if (Length(d) > camera.farZ + o.def->boundingRadius)
             continue;
-        DrawModel(gfx, library, *o.def, ObjectWorld(o.position, o.heading), o.animation, o.animationTime, 1.0f);
+        DrawModel(gfx, library, *o.def, ObjectWorld(o.position, o.heading, o.pitch, o.roll), o.animation, o.animationTime, 1.0f);
     }
 }
 

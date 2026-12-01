@@ -245,11 +245,16 @@ public:
                         FinishRoadDrawing();
                 }
             }
-            // While editing, objects rest on the surface with their configured heading.
+            // While editing, objects rest on the surface with their configured heading. Boats (swim / drift)
+            // placed over water float at the surface; everything on the ground tilts with its slope.
             for (auto& o : m_scene.objects)
             {
-                o.position.z = m_scene.SurfaceHeight(o.position.xy());
+                float ground = m_scene.SurfaceHeight(o.position.xy());
+                bool floats = ground < 0 && (o.settings.behavior == "swim" || o.settings.behavior == "drift") &&
+                              !o.settings.sinkable;
+                o.position.z = floats ? 0.0f : ground;
                 o.heading = o.headingDegrees * kDegToRad;
+                Simulation::UpdateTilt(o, m_scene, !floats, 0.0f);
             }
         }
         else

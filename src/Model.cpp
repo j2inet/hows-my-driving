@@ -611,6 +611,7 @@ void ModelLibrary::Scan(const std::vector<fs::path>& assetRoots)
                 def->stationaryAnimation = a.value("stationary", a.value("stopped", std::string()));
             }
             def->autoAnimation = j.value("autoAnimation", std::string());
+            def->tiltWithGround = j.value("tiltWithGround", def->category == "vehicles");
             if (j.contains("sounds") && j["sounds"].is_object())
                 for (auto& [k, v] : j["sounds"].items())
                     if (v.is_string())
